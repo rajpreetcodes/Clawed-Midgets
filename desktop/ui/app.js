@@ -356,6 +356,45 @@ function importBox(){
     '<button data-do="choose" class="secondary">'+icon('import',16)+'Choose JSON file</button><textarea id="paste" placeholder="Paste widget JSON here" maxlength="32768" spellcheck="false"></textarea>'+
     '<button class="primary" data-do="apply">Preview widget</button>');
 }
+async function transfer(platform,mode='qr') {
+  const doc=validate(current().doc);
+  const android=platform==='Android';
+  const tab=(key,label)=>'<button data-do="transfer" data-key="'+key+'" aria-pressed="'+(key===platform)+'">'+label+'</button>';
+  const change=(key,label)=>'<button data-do="transfer" data-key="'+platform+'" data-mode="'+key+'">'+label+'</button>';
+  const finish=android?'Tap <b>Save &amp; pin</b>, then confirm on your Home Screen.':
+    'Tap <b>Save</b>. Hold the Home Screen and choose <b>Edit → Add Widget → Clawed Midgets</b>.';
+  const panel=(content,steps,actions)=> {
+    dialog('Send to phone','<section class="transfer"><div class="transferTop"><strong>'+esc(doc.title)+'</strong><div>'+
+      tab('Android','Android')+tab('iOS','iPhone')+'</div></div><div class="transferBody">'+content+
+      '<ol>'+steps.map(s=>'<li><span>'+s+'</span></li>').join('')+'</ol></div><div class="transferFoot">'+actions+'</div></section>');
+  };
+  const file=(big=false)=>panel('<div class="fileCard">'+icon('download',32)+'<b>widget.json</b>'+
+    (big?'<span>This design is too large for a single QR code.</span>':'')+
+    '<button data-do="export" class="primary">Save file</button></div>',
+    ['Save the widget file on this computer.', 'Move it to '+(android?'your phone’s Downloads folder':'the Files app on your iPhone')+' with a cable, cloud drive or message to yourself.',
+     'Open Clawed Midgets and tap <b>Import file</b>. Choose <b>widget.json</b>. '+finish],
+    (big?'':change('qr','Show QR code'))+change('setup',android?'Get Android app':'iPhone setup'));
+  if(mode==='file')return file();
+  const setup=mode==='setup';
+  if(setup && !android) {
+    panel('<div class="fileCard">'+icon('phone',34)+'<b>iOS 17 or later</b><span>Requires a signed build</span></div>',
+      ['There is no App Store or TestFlight download yet.','Install the iPhone app using Xcode on a Mac. The setup guide is in the project README.',
+       'Once installed, come back to the widget QR code and scan it inside the app.'],
+      change('qr','Back to widget')+'<button data-do="iosGuide">Copy setup link</button>');
+    return;
+  }
+  const qr='<div class="scanCard"><img id="transferQR" alt="'+(setup?'Android installer':'Widget')+' QR code">'+
+    '<span>'+(setup?'Android 12+ · GitHub APK':'Offline · Anyone who scans gets a copy')+'</span></div>';
+  panel(qr,setup?
+    ['Open your phone’s <b>Camera</b> and scan this code.','Download and install the Clawed Midgets APK from GitHub.','Return to the widget code and scan it inside <b>Clawed Midgets</b>.']:
+    ['Open <b>Clawed Midgets</b> on your '+(android?'Android phone':'iPhone')+'.','Tap <b>Scan QR</b> and point the camera at this code.',finish],
+    setup?change('qr','Back to widget'):change('file',icon('download',16)+'Use a file instead')+change('setup',android?'Get Android app':'iPhone setup'));
+  const image=$('transferQR');
+  const source=await (setup?host('installQR'):host('widgetQR',{json:JSON.stringify(doc)}));
+  if(!image.isConnected || !$('dialog').open)return;
+  if(!source)return file(true);
+  image.src=source;
+}
 function chatMenu(c,rename=false) {
   dialog('Chat options','<form id="rename"><label>Chat name<input maxlength="70" required id="name"></label><div class="line"><button data-do="remove" type="button" class="danger">'+icon('trash',16)+'Delete chat</button><button class="primary">Save</button></div></form>');
   $('name').value=c.title;
@@ -415,8 +454,12 @@ async function act(b) {
       dialog('Restore version '+m.number+'?', '<p class="quiet">Replace the preview with this saved design and its progress. This creates another version.</p><button class="primary" id="confirm">Restore version</button>');
       $('confirm').onclick=()=>{if(activeJob)return toast('Wait for generation to finish.');loadDoc(m.version,'Restore version '+m.number);$('dialog').close();};return;
     }
+    case 'transfer':return transfer(key||state.platform,b.dataset.mode);
+    case 'iosGuide':
+      await host('copy',{text:'https://github.com/rajpreetcodes/Clawed-Midgets#iphone-setup'});
+      b.textContent='Setup link copied';return;
     case 'export':
-      if(await host('export',{json:JSON.stringify(validate(c.doc),null,2)}))toast('Saved. Import the JSON on your phone.');
+      if(await host('export',{json:JSON.stringify(validate(c.doc))}))b.textContent='Saved ✓';
       return;
     case 'import':return importBox();
     case 'choose':$('file').click();return;

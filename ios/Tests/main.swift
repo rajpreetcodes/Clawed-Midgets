@@ -38,6 +38,14 @@ water.tap(0, by: 1)
 precondition(water.completion == "Goal reached")
 water.celebrate = false
 let quietWater = try Document.parse(water.json())
+var travel = quietWater
+travel.title = "Water 💧 पानी"
+let payload = Data(try travel.json().utf8).base64EncodedString()
+let received = try Document.fromQR("CM1:" + payload)
+precondition(received == travel)
+for invalid in ["https://example.org", "CM2:" + payload, "CM1:!", "CM1:e30=", "CM1:/w==", "CM1:" + String(repeating: "a", count: 1444)] {
+    precondition((try? Document.fromQR(invalid)) == nil)
+}
 precondition(quietWater.celebrate == false && quietWater.completion == nil)
 for invalid in ["null", "1", "\"false\""] {
     expectInvalid(try water.json().replacingOccurrences(of: "false", with: invalid))

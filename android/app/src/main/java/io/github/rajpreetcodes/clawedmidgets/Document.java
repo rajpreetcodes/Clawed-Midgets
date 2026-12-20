@@ -1,6 +1,9 @@
 package io.github.rajpreetcodes.clawedmidgets;
 
 import com.google.gson.*;
+import java.nio.ByteBuffer;
+import java.nio.charset.CharacterCodingException;
+import java.util.Base64;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
@@ -11,6 +14,24 @@ final class Document {
     static final Gson JSON = new GsonBuilder().setStrictness(Strictness.STRICT).create();
     static final List<String> THEMES = List.of("paper", "midnight", "lilac", "mint", "peach");
     static final List<String> STARTERS = List.of("Water", "Scoreboard", "Checklist", "Countdown", "Chart", "Live feed");
+
+    static JsonObject fromQR(String code) {
+        String hint = "Scan the widget code from Send to phone in Clawed Midgets.";
+        require(code != null && code.startsWith("CM1:") && code.length() <= 1444, hint);
+        byte[] bytes;
+        try { bytes = Base64.getDecoder().decode(code.substring(4)); }
+        catch (IllegalArgumentException invalid) { throw new IllegalArgumentException(hint); }
+        return fromFile(bytes);
+    }
+
+    static JsonObject fromFile(byte[] bytes) {
+        require(bytes.length <= 16384, "Choose a widget file up to 16 KiB.");
+        try {
+            return parse(StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString());
+        } catch (CharacterCodingException invalid) {
+            throw new IllegalArgumentException("Choose a UTF-8 widget file.");
+        }
+    }
 
     static JsonObject parse(String source) {
         require(source.getBytes(StandardCharsets.UTF_8).length <= 16384, "Keep the widget under 16 KiB.");

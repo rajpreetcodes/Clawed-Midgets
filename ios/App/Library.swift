@@ -12,9 +12,11 @@ struct Route: Identifiable {
     let id = UUID()
     let original: Saved?
     let document: Document
-    init(_ draft: Document, original: Saved? = nil) {
+    let incoming: Bool
+    init(_ draft: Document, original: Saved? = nil, incoming: Bool = false) {
         self.document = draft
         self.original = original
+        self.incoming = incoming
     }
 }
 
@@ -24,6 +26,8 @@ struct Library: View {
     @State private var route: Route?
     @State private var settings = false
     @State private var importing = false
+    @State private var scanning = false
+    @State private var scanned: Result<Document, Error>?
     @State private var issue = ""
     @State private var help = false
 
@@ -44,6 +48,25 @@ struct Library: View {
                         Label("Make a widget", systemImage: "plus")
                             .font(.headline.bold()).frame(maxWidth: .infinity).padding(14).plate(.lemon)
                     }
+                    HStack(spacing: 12) {
+                        Button {
+                            Task { @MainActor in
+                                if await WidgetScanner.available() {
+                                    scanned = nil
+                                    scanning = true
+                                } else {
+                                    issue = "Camera unavailable. Allow camera access in Settings or use Import file."
+                                }
+                            }
+                        } label: {
+                            Label("Scan QR", systemImage: "qrcode.viewfinder")
+                                .frame(maxWidth: .infinity).padding(12).plate(Theme.mint.background)
+                        }
+                        Button { importing = true } label: {
+                            Label("Import file", systemImage: "doc.badge.plus")
+                                .frame(maxWidth: .infinity).padding(12).plate(.white)
+                        }
+                    }.font(.callout.bold())
                     if !issue.isEmpty { Text(issue).foregroundStyle(.red) }
                     if !items.isEmpty {
                         Text("My widgets").font(.title2.bold())
@@ -73,9 +96,6 @@ struct Library: View {
                             }
                         }
                     }
-                    Button { importing = true } label: {
-                        Label("Import JSON file", systemImage: "doc.badge.plus")
-                    }
                     DisclosureGroup("Add to Home Screen", isExpanded: $help) {
                         Text("Save a widget. Touch and hold the Home Screen, tap Edit, then Add Widget. Search for Clawed Midgets and choose a size. Hold the new widget and tap Edit Widget to select the saved design.")
                             .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 8)
@@ -99,6 +119,25 @@ struct Library: View {
                 }
             }
             .sheet(isPresented: $settings) { SettingsView() }
+            .sheet(isPresented: $scanning, onDismiss: finishScan) {
+                NavigationStack {
+                    WidgetScanner { result in
+                        scanned = result
+                        scanning = false
+                    }
+                    .navigationTitle("Scan widget QR")
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("Cancel") { scanning = false }
+                        }
+                    }
+                    .safeAreaInset(edge: .bottom) {
+                        Text("On your computer, click Send to phone above the widget preview.")
+                            .font(.callout).padding().frame(maxWidth: .infinity).background(.regularMaterial)
+                    }
+                }
+            }
             .sheet(item: $route, onDismiss: { load() }) { Editor(route: $0) }
             .onAppear { load() }
             .onChange(of: phase) { _, next in if next == .active { load() } }
@@ -118,10 +157,17 @@ struct Library: View {
                           let json = String(data: data, encoding: .utf8) else {
                         throw Problem("Select a UTF-8 JSON file of at most 16 KiB.")
                     }
-                    route = Route(try Document.parse(json))
+                    route = Route(try Document.parse(json), incoming: true)
                 } catch { issue = error.localizedDescription }
             }
         }
+    }
+
+    private func finishScan() {
+        guard let scanned else { return }
+        self.scanned = nil
+        do { route = Route(try scanned.get(), incoming: true) }
+        catch { issue = error.localizedDescription }
     }
 
     private func load() {

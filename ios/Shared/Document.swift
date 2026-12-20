@@ -115,6 +115,15 @@ struct Document: Codable, Equatable {
         return blocks.contains(where: { $0.type == .counter }) ? "List done" : "All done"
     }
 
+    static func fromQR(_ code: String) throws -> Document {
+        guard code.hasPrefix("CM1:"), code.utf8.count <= 1444,
+              let data = Data(base64Encoded: String(code.dropFirst(4))),
+              let raw = String(data: data, encoding: .utf8) else {
+            throw Problem("Scan the widget QR code shown under Send to phone on your computer.")
+        }
+        return try parse(raw)
+    }
+
     static func parse(_ raw: String) throws -> Document {
         guard raw.utf8.count <= 16_384 else { throw Problem("Widget JSON exceeds 16 KiB.") }
         let bytes = Data(raw.utf8)

@@ -87,7 +87,21 @@
     select(original);
     check(current().doc.blocks[0].goal===8,'Switch chats');
     $('toast').classList.remove('show');
+    await act($('export'));
+    await $('transferQR').decode();
+    check($('transferQR').naturalWidth>100 && $('dialog').innerText.includes('Save & pin'),'Missing Android QR');
+    const qr=$('transferQR').src;
+    await transfer('iOS');
+    check($('transferQR').src===qr && $('dialog').innerText.includes('Add Widget'),'iOS handoff');
+    await transfer('Android','setup');
+    check($('transferQR').src!==qr && $('dialog').innerText.includes('APK'),'Wrong install code');
+    await transfer('iOS','file');
+    check($('dialog').querySelector('[data-do="export"]') && $('dialog').innerText.includes('Files app'),'File fallback');
+    check(await host('widgetQR',{json:'x'.repeat(1081)})===null,'Oversized QR');
+    $('dialog').close();
+    await pause(60);
     for(let i=0;i<5;i++)tap(1);
+    if(reduced) { await transfer('Android'); await $('transferQR').decode(); }
     await pause(240);
     if(!reduced) check(document.querySelector('.burst i').getAnimations().length===1,'Confetti did not animate');
     window.testResult='passed '+(reduced?'reduce':'no-preference');

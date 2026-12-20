@@ -1,5 +1,6 @@
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
+using QRCoder;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
@@ -89,7 +90,7 @@ internal sealed class Studio : Form
             e.Response = mime == null
                 ? env.CreateWebResourceResponse(null,404,"Not Found","")
                 : env.CreateWebResourceResponse(Asset(path), 200, "OK",
-                    $"Content-Type: {mime}\r\nCache-Control: no-store\r\nContent-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'");
+                    $"Content-Type: {mime}\r\nCache-Control: no-store\r\nContent-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'");
         };
         core.WebMessageReceived += Receive;
 #if DEBUG
@@ -120,6 +121,8 @@ internal sealed class Studio : Form
                 "save" => SaveWorkspace(message["state"]!.AsObject()),
                 "settings" => SaveProvider(message),
                 "copy" => Copy(message["text"]!.GetValue<string>()),
+                "widgetQR" => WidgetQR(message["json"]!.GetValue<string>()),
+                "installQR" => QR("https://github.com/rajpreetcodes/Clawed-Midgets/releases/download/v0.4.0/Clawed-Midgets-0.4.0.apk"),
                 "export" => Export(message["json"]!.GetValue<string>()),
                 "generate" => await Generate(id, message),
                 "cancel" => Cancel(message["target"]!.GetValue<int>()),
@@ -195,6 +198,20 @@ internal sealed class Studio : Form
     }
 
     static bool Copy(string text) { Clipboard.SetText(text); return true; }
+
+    static string? WidgetQR(string json)
+    {
+        // Keep the symbol readable on a laptop display. The file route supports the full 16 KiB.
+        byte[] data = Encoding.UTF8.GetBytes(json);
+        return data.Length <= 1080 ? QR("CM1:" + Convert.ToBase64String(data)) : null;
+    }
+
+    static string QR(string text)
+    {
+        using var data = QRCodeGenerator.GenerateQrCode(text, QRCodeGenerator.ECCLevel.M);
+        using var code = new PngByteQRCode(data);
+        return "data:image/png;base64," + Convert.ToBase64String(code.GetGraphic(6));
+    }
 
     bool Export(string json)
     {

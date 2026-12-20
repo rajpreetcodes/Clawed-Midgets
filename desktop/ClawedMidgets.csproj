@@ -7,7 +7,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <AssemblyName>ClawedMidgets</AssemblyName>
-    <Version>0.3.0</Version>
+    <Version>0.4.0</Version>
     <ApplicationIcon>avatar.ico</ApplicationIcon>
     <PublishSingleFile>true</PublishSingleFile>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
@@ -16,6 +16,7 @@
     <SelfContained>true</SelfContained>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="QRCoder" Version="1.10.0" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
     <EmbeddedResource Include="ui/*;../docs/assets/Clawed-Midgets.png;../shared/prompt.txt;../shared/examples/*.json" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>

@@ -64,6 +64,10 @@ final class Provider {
     }
 
     static String read(InputStream in,int limit) throws IOException {
+        return new String(readBytes(in,limit), StandardCharsets.UTF_8);
+    }
+
+    static byte[] readBytes(InputStream in,int limit) throws IOException {
         ByteArrayOutputStream buffer = new ByteArrayOutputStream();
         byte[] part = new byte[4096];
         int n;
@@ -71,7 +75,7 @@ final class Provider {
             if (buffer.size()+n > limit) throw new IOException("Response is too large.");
             buffer.write(part,0,n);
         }
-        return buffer.toString("UTF-8");
+        return buffer.toByteArray();
     }
 
     static String instructions(Context c) throws IOException {

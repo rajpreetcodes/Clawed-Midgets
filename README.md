@@ -11,9 +11,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/rajpreetcodes/Clawed-Midgets/releases/download/v0.3.0/ClawedMidgets.exe"><strong>Windows desktop</strong></a>
-  · <a href="https://github.com/rajpreetcodes/Clawed-Midgets/releases/download/v0.3.0/Clawed-Midgets-0.3.0.apk"><strong>Android APK</strong></a>
-  · <a href="#build-from-source">Build for iPhone or iPad</a>
+  <a href="https://github.com/rajpreetcodes/Clawed-Midgets/releases/download/v0.4.0/ClawedMidgets.exe"><strong>Windows desktop</strong></a>
+  · <a href="https://github.com/rajpreetcodes/Clawed-Midgets/releases/download/v0.4.0/Clawed-Midgets-0.4.0.apk"><strong>Android APK</strong></a>
+  · <a href="#iphone-setup">iPhone setup</a>
   · <a href="shared/examples">Browse examples</a>
 </p>
 
@@ -29,9 +29,33 @@ Open **ClawedMidgets.exe** on Windows x64 with the [Microsoft Edge WebView2 Runt
 
 The app starts offline. Choose **Provider settings** for free-form AI chat. OpenCode CLI uses your installed executable and its configured model. OpenCode Console uses an API key. To use ChatGPT without an API key, select **ChatGPT / copy prompt**, send your request, paste the copied prompt into ChatGPT, then use **Import widget** to bring the answer back.
 
-**Move a widget to your phone** with **Export** or **JSON → Copy**. On Android, paste the JSON into the widget editor. On iOS, use **Import JSON file** or paste the JSON. Save the design and pin it. A transfer is a snapshot. Subsequent changes are local to each device.
+Use **Send to phone** above the preview to [move your widget to Android or iPhone](#send-to-phone).
 
 Chats and drafts are stored in `%LOCALAPPDATA%\ClawedMidgets\workspace.json`. Windows protects the saved connection using DPAPI for the current user. Switching providers replaces the stored connection. Direct AI requests include the current design and up to five preceding turns. Secrets are excluded from exports. Keep sensitive information out of chat messages.
+
+## Send to phone
+
+Use Clawed Midgets 0.4.0 or newer on both devices. No account, API key or shared Wi-Fi is needed for QR transfers.
+
+1. **On Windows**, click **Send to phone** above your widget and choose Android or iPhone.
+2. **On your phone**, open Clawed Midgets and tap **Scan QR**. Allow camera access and scan the code on the computer. Review your widget.
+3. **On Android**, tap **Save & pin** and confirm. **On iPhone**, tap **Save**, then hold the Home Screen and choose **Edit → Add Widget** (or **+**). Find **Clawed Midgets**, pick a size and tap **Add Widget**. If the wrong design appears, hold the widget and choose **Edit Widget**.
+
+![Send to phone dialog showing a scannable sample water tracker and the Android instructions](docs/assets/transfer.png)
+
+**First time on Android?** Choose **Get Android app** in the dialog. Use your normal camera for that installer code, then open the installed app and use its scanner for the widget code.
+
+**Can't scan?** Choose **Use a file instead → Save file**. Move `widget.json` to Downloads on Android or Files on iPhone. Tap **Import file** in Clawed Midgets, select the file, then follow step 3. Designs over 1,080 UTF-8 bytes automatically use the file route. Files support up to 16 KiB.
+
+The QR code contains a copy of the widget and its current progress. Anyone who scans it can read the contents. It excludes provider settings, API keys, conversation history and feed connections. Keep private codes off public screens. Later edits and taps stay on each device.
+
+## iPhone setup
+
+There is no App Store or TestFlight release yet. Installing the native app on an iPhone or iPad requires a Mac, Xcode and Apple signing with App Groups. Once installed, use [Send to phone](#send-to-phone) for each widget.
+
+1. Download [Clawed-Midgets-iOS.zip](https://github.com/rajpreetcodes/Clawed-Midgets/releases/download/v0.4.0/Clawed-Midgets-iOS.zip) on a Mac. Unzip it, keep the folders together and open `ios/ClawedMidgets.xcodeproj` in Xcode. The project is already generated.
+2. In the project's **Build Settings**, change `BUNDLE_PREFIX` to a unique reverse-domain prefix. In **Signing & Capabilities**, select your team for both **ClawedMidgets** and **HomeWidgets**. Both targets must use the same App Group, `group.<your prefix>.clawedmidgets`.
+3. Select your connected iPhone or iPad running iOS 17 or later and run the **ClawedMidgets** scheme.
 
 ## What the designer adds
 

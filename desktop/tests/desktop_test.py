@@ -58,6 +58,8 @@ with ThreadingHTTPServer(("127.0.0.1", 0), Fixture) as server:
         app = subprocess.run([exe, "--smoke-test"], cwd=ROOT, env=env, timeout=75)
         if app.returncode != 0 or len(calls) != 4:
             break
+        if motion == "reduce":
+            (ROOT / "smoke.png").replace(output / "transfer.png")
         print("Passed", motion)
     server.shutdown()
 for file in files:

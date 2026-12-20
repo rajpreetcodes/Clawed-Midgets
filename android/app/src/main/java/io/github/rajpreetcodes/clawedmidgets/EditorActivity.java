@@ -35,9 +35,11 @@ public class EditorActivity extends Screen {
             if (state.containsKey("draft")) draft = Document.parse(state.getString("draft"));
         } else if (id!=null) {
             if (!load()) return;
+        } else if (getIntent().hasExtra("import")) {
+            draft = Document.parse(getIntent().getStringExtra("import"));
         } else if (starter!=null) draft = Document.starter(starter);
 
-        page(id == null ? "New widget" : "Edit widget");
+        page(id == null ? (getIntent().hasExtra("import") ? "Import widget" : "New widget") : "Edit widget");
         preview = add(body,new LinearLayout(this),0);
         preview.setOrientation(LinearLayout.VERTICAL);
         section("Describe a change or idea");
@@ -124,11 +126,21 @@ public class EditorActivity extends Screen {
             }
         }
         text(preview,"Preview  ·  Tap a label to edit its block.",14,false,INK,8);
+        boolean incoming = getIntent().hasExtra("import") && id==null;
+        if (incoming) {
+            button(preview,"Save & pin",YELLOW,v->{
+                save();
+                if (id!=null && !HomeWidget.pin(this,id))
+                    new AlertDialog.Builder(this).setTitle("Widget saved")
+                        .setMessage("Hold an empty spot on your Home Screen, choose Widgets, then Clawed Midgets. Select your saved design.")
+                        .setPositiveButton("Got it",null).show();
+            });
+        }
         LinearLayout tools = row(preview);
         button(tools,"Title",PAPER,v->rename());
         button(tools,"Theme",PAPER,v->theme());
         button(tools,"＋ Block",PAPER,v->addBlock());
-        button(preview,id==null ? "Save widget" : "Save changes",YELLOW,v->save());
+        button(preview,incoming ? "Save without pinning" : (id==null ? "Save widget" : "Save changes"),incoming ? PAPER : YELLOW,v->save());
         LinearLayout actions = row(preview);
         button(actions,"Copy JSON",PAPER,v->copy(draft.toString()));
         if (draft.getAsJsonArray("blocks").asList().stream().anyMatch(item ->

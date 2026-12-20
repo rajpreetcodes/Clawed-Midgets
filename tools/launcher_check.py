@@ -15,7 +15,7 @@ def screen(name):
     (shots / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p"))
 
 
-def find(pattern, *, tap=False, tries=5):
+def find(pattern, *, tap=False, tries=5, optional=False):
     for _ in range(tries):
         time.sleep(1)
         adb("shell", "uiautomator", "dump", "/sdcard/launcher.xml")
@@ -29,7 +29,9 @@ def find(pattern, *, tap=False, tries=5):
                         x, y, right, bottom = map(int, re.findall(r"\d+", node.get("bounds")))
                         adb("shell", "input", "tap", (x + right) // 2, (y + bottom) // 2)
                     print("Found", pattern, flush=True)
-                    return
+                    return True
+    if optional:
+        return False
     raise RuntimeError("Missing " + pattern)
 
 
@@ -40,30 +42,37 @@ try:
     adb("install", "-r", "app.apk")
     adb("shell", "am", "start", "-W", "-n", package + "/.MainActivity")
     find("New widget")
+    find("Scan QR")
     screen("library")
-    find("^Water$", tap=True)
-    find("Glasses today")
-    screen("editor")
-    find("Save widget", tap=True)
-    find("Pin saved", tap=True)
+    target = "/sdcard/Download/water.json"
+    adb("push", "shared/examples/water.json", target)
+    adb("shell", "am", "broadcast", "-a", "android.intent.action.MEDIA_SCANNER_SCAN_FILE", "-d", "file://" + target)
+    find("Import file", tap=True)
+    if not find(r"water\.json", tap=True, tries=2, optional=True):
+        find("Show roots|Open navigation drawer|Show locations", tap=True)
+        find("^Downloads$", tap=True)
+        find(r"water\.json", tap=True)
+    find("Glasses of water")
+    screen("import")
+    find("Save & pin", tap=True)
     find(r"^Add( to (the )?home screen| automatically)?$", tap=True)
     adb("shell", "input", "keyevent", "KEYCODE_HOME")
-    find("Increase Glasses today", tap=True)
+    find("Increase Glasses of water", tap=True)
     find(r"1 / 8")
     screen("home")
-    find("Decrease Glasses today", tap=True)
+    find("Decrease Glasses of water", tap=True)
     find("0 / 8")
     for _ in range(8):
-        find("Increase Glasses today", tap=True)
+        find("Increase Glasses of water", tap=True)
     find("Goal reached")
     screen("goal")
-    find("Increase Glasses today", tap=True)
+    find("Increase Glasses of water", tap=True)
     find("9 / 8")
     for _ in range(2):
-        find("Decrease Glasses today", tap=True)
+        find("Decrease Glasses of water", tap=True)
     find("7 / 8")
     assert "Goal reached" not in (shots / "latest.xml").read_text(encoding="utf-8")
-    print("Both native launcher actions, completion, overshoot and undo worked.")
+    print("File import, save and pin, both native launcher actions, completion, overshoot and undo worked.")
 finally:
     screen("last")
     (shots / "crash.txt").write_bytes(adb("logcat", "-b", "crash", "-d", "-t", 80))

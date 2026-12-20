@@ -5,6 +5,22 @@ import org.junit.Test;
 import com.google.gson.JsonObject;
 
 public class DocumentTest {
+    @Test public void transferAcceptsOnlyWidgetData() {
+        JsonObject water = Document.starter("Water");
+        water.addProperty("title","Water 💧 पानी");
+        water.addProperty("celebrate",false);
+        Document.act(water,0,1);
+        byte[] bytes = water.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        String code = "CM1:" + java.util.Base64.getEncoder().encodeToString(bytes);
+        assertEquals(water,Document.fromQR(code));
+        assertEquals(water,Document.fromFile(bytes));
+        for (String bad : new String[]{null,"https://example.org","CM2:"+code,"CM1:@","CM1:e30=",
+                "CM1:/w==","CM1:"+"a".repeat(1444)}) {
+            assertThrows(IllegalArgumentException.class,()->Document.fromQR(bad));
+        }
+        assertThrows(IllegalArgumentException.class,()->Document.fromFile(new byte[16385]));
+    }
+
     @Test public void completionTracksProgressAndQuietMode() {
         JsonObject water = Document.starter("Water");
         for (int i=0; i<7; i++) Document.act(water,0,1);

@@ -90,3 +90,17 @@ jobs:
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
           test -f build/Build/Products/Debug-iphonesimulator/ClawedMidgets.app/PlugIns/HomeWidgets.appex/HomeWidgets
           test -f build/Build/Products/Debug-iphonesimulator/ClawedMidgets.app/prompt.txt
+      - name: Package the Xcode project for device signing
+        run: |
+          cd ..
+          zip -qr Clawed-Midgets-iOS.zip ios/ClawedMidgets.xcodeproj ios/Generated ios/App ios/Shared ios/Widgets shared/prompt.txt README.md LICENSE -x '*/xcuserdata/*'
+          unzip -q Clawed-Midgets-iOS.zip -d "$RUNNER_TEMP/phone"
+          cd "$RUNNER_TEMP/phone/ios"
+          xcodebuild -quiet -project ClawedMidgets.xcodeproj -scheme ClawedMidgets \
+            -destination 'generic/platform=iOS' -configuration Release \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Clawed-Midgets-iOS-source
+          path: Clawed-Midgets-iOS.zip
+          if-no-files-found: error

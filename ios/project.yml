@@ -8,8 +8,8 @@ settings:
     BUNDLE_PREFIX: io.github.rajpreetcodes
     SWIFT_VERSION: "5.0"
     TARGETED_DEVICE_FAMILY: "1,2"
-    MARKETING_VERSION: "0.3.0"
-    CURRENT_PROJECT_VERSION: "2"
+    MARKETING_VERSION: "0.4.0"
+    CURRENT_PROJECT_VERSION: "3"
     CODE_SIGN_STYLE: Automatic
     SUPPORTS_MACCATALYST: NO
 targets:
@@ -32,6 +32,7 @@ targets:
       path: Generated/App.plist
       properties:
         CFBundleDisplayName: Clawed Midgets
+        NSCameraUsageDescription: Scan the widget QR code shown in Clawed Midgets on your computer.
         SharedGroup: group.$(BUNDLE_PREFIX).clawedmidgets
         CFBundleURLTypes:
           - CFBundleURLSchemes: [clawedmidgets]

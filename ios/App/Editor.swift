@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct Editor: View {
+    let incoming: Bool
+    @State private var savedImport = false
     @Environment(\.dismiss) private var dismiss
     @State private var original: Saved?
     @State private var draft: Document
@@ -18,6 +20,7 @@ struct Editor: View {
     @State private var previous: Document?
 
     init(route: Route) {
+        incoming = route.incoming
         _original = State(initialValue: route.original)
         _draft = State(initialValue: route.document)
         _feedURL = State(initialValue: route.original?.feed?.url.absoluteString ?? "")
@@ -86,7 +89,7 @@ struct Editor: View {
             .scrollDismissesKeyboard(.interactively)
             .scrollContentBackground(.hidden)
             .background(Theme.paper.background)
-            .navigationTitle(original == nil ? "New widget" : "Edit widget")
+            .navigationTitle(incoming ? "Import widget" : (original == nil ? "New widget" : "Edit widget"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
@@ -97,6 +100,11 @@ struct Editor: View {
             .alert("Check your widget", isPresented: Binding(
                 get: { !issue.isEmpty }, set: { if !$0 { issue = "" } }
             )) { Button("OK") { issue = "" } } message: { Text(issue) }
+            .alert("Saved \(draft.title)", isPresented: $savedImport) {
+                Button("Done") { dismiss() }
+            } message: {
+                Text("Hold your Home Screen. Tap Edit, then Add Widget (or +). Search for Clawed Midgets, pick a size and tap Add Widget. If another design appears, hold it and choose Edit Widget to select \(draft.title).")
+            }
             .confirmationDialog("Delete this design and its saved progress?", isPresented: $showDelete,
                                 titleVisibility: .visible) {
                 Button("Delete", role: .destructive) {
@@ -237,7 +245,7 @@ struct Editor: View {
             if url != nil {
                 Task { _ = try? await Storage.refresh(saved, force: true) }
             }
-            dismiss()
+            if incoming { savedImport = true } else { dismiss() }
         }
     }
 }
