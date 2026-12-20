@@ -1,10 +1,16 @@
 # Release checks
 
+## v0.4.0 results
+
+The [release build](https://github.com/rajpreetcodes/Clawed-Midgets/actions/runs/50621051232) compiled the Windows and Android apps, tested the shared format, built the iOS simulator app and extension, then unzipped and compiled the iPhone project for an unsigned device build. The Windows transfer screenshot was decoded locally with the same ZXing library and document parser used by Android. The water tracker retained its title, 8/8 progress and completion state.
+
+The [Android 15 emulator run](https://github.com/rajpreetcodes/Clawed-Midgets/actions/runs/50623331425) installed the public APK, selected the sample file in Downloads using keyboard navigation, then saved and pinned the design. It checked increment, decrement, completion, overshoot and undo. The mobile screenshots in the README come from that run. Physical camera scanning and signed iPhone installation remain unverified.
+
 ## v0.1.0 results
 
 The [release build](https://github.com/rajpreetcodes/Clawed-Midgets/actions/runs/50590585872) passed Android compilation, unit tests and lint, Swift model checks on macOS, the iOS simulator build including the WidgetKit extension, and the shared format tests. Android lint reported two non-blocking layout warnings about nested weights and asymmetric padding in the single-counter layout.
 
-The [Android 15 emulator run](https://github.com/rajpreetcodes/Clawed-Midgets/actions/runs/50590590616) downloaded the public release, checked its SHA-256 digest, installed it, saved and pinned the water tracker, then incremented and decremented the counter. The observed values were 0, 1 and 0. The three README screenshots come from that run.
+The [Android 15 emulator run](https://github.com/rajpreetcodes/Clawed-Midgets/actions/runs/50590590616) downloaded the public release, checked its SHA-256 digest, installed it, saved and pinned the water tracker, then incremented and decremented the counter. The observed values were 0, 1 and 0.
 
 The OpenCode bridge passed a local end-to-end test with OpenCode 1.18.34, an isolated profile and a fixture Chat Completions server. The test checked the request and validated the returned scoreboard document. No live paid model was exercised. Apple signing, on-device WidgetKit interaction, long-running refresh behavior and the remaining manual checks below still require device verification.
 

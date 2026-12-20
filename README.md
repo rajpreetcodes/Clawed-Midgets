@@ -72,9 +72,9 @@ Mobile widgets show a star on completion. Phone launchers control the animation.
 Start with a tracker, checklist, scoreboard or countdown offline. Connect your own AI provider for custom designs, or exchange JSON with ChatGPT, OpenCode or another assistant. The saved widgets run in Android RemoteViews and Apple WidgetKit.
 
 <p align="center">
-  <img src="docs/assets/library.png" width="28%" alt="Clawed Midgets library with six offline starters">
+  <img src="docs/assets/library.png" width="28%" alt="Open Clawed Midgets and choose Scan QR or Import file">
   &nbsp;
-  <img src="docs/assets/editor.png" width="28%" alt="Water tracker preview and AI controls">
+  <img src="docs/assets/editor.png" width="28%" alt="Review the imported widget and tap Save and pin">
   &nbsp;
   <img src="docs/assets/home.png" width="28%" alt="A pinned water tracker after incrementing the counter on Android 15">
 </p>

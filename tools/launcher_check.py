@@ -57,11 +57,13 @@ try:
     adb("push", "shared/examples/water.json", target)
     adb("shell", "am", "broadcast", "-a", "android.intent.action.MEDIA_SCANNER_SCAN_FILE", "-d", "file://" + target)
     find("Import file", tap=True)
-    if not find(r"water\.json", tries=2, optional=True):
+    # The preview icon is labelled "Preview the file water.json". Only select the filename.
+    filename = r"^water\.json$"
+    if not find(filename, tries=2, optional=True):
         find("Show roots|Open navigation drawer|Show locations", tap=True)
         find("^Downloads$", tap=True)
-    find(r"water\.json", tap=True, tile=True)
-    if find(r"water\.json", tries=1, optional=True):
+    find(filename, tap=True, tile=True)
+    if find(filename, tries=1, optional=True):
         screen("picker")
         # Use keyboard selection when DocumentsUI ignores a touch on the emulator.
         for _ in range(12):
@@ -74,12 +76,6 @@ try:
                 if any(n.get("text") == "water.json" for n in focus.iter("node")):
                     adb("shell", "input", "keyevent", "KEYCODE_ENTER")
                     break
-        if find(r"water\.json", tries=1, optional=True):
-            find("Show roots|Open navigation drawer|Show locations", tap=True)
-            screen("roots")
-            find("sdk_gphone|Android SDK|Pixel|Internal storage|emulator", tap=True)
-            find("^Download$", tap=True)
-            find(r"water\.json", tap=True, tile=True)
     find("Glasses of water")
     screen("import")
     find("Save & pin", tap=True)
@@ -103,5 +99,4 @@ try:
     print("File import, save and pin, both native launcher actions, completion, overshoot and undo worked.")
 finally:
     screen("last")
-    (shots / "picker.txt").write_bytes(adb("logcat", "-d", "-t", 2500, "-v", "brief", "*:I"))
     (shots / "crash.txt").write_bytes(adb("logcat", "-b", "crash", "-d", "-t", 80))
