@@ -15,7 +15,7 @@ def screen(name):
     (shots / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p"))
 
 
-def find(pattern, *, tap=False, tries=5, optional=False):
+def find(pattern, *, tap=False, tries=5, optional=False, tile=False):
     for _ in range(tries):
         time.sleep(1)
         adb("shell", "uiautomator", "dump", "/sdcard/launcher.xml")
@@ -26,6 +26,10 @@ def find(pattern, *, tap=False, tries=5, optional=False):
             for attribute in ("text", "content-desc"):
                 if re.search(pattern, node.get(attribute, ""), re.I):
                     if tap:
+                        if tile:
+                            parents = {child: parent for parent in tree.iter() for child in parent}
+                            while node in parents and node.get("clickable") != "true":
+                                node = parents[node]
                         x, y, right, bottom = map(int, re.findall(r"\d+", node.get("bounds")))
                         adb("shell", "input", "tap", (x + right) // 2, (y + bottom) // 2)
                     print("Found", pattern, flush=True)
@@ -48,10 +52,13 @@ try:
     adb("push", "shared/examples/water.json", target)
     adb("shell", "am", "broadcast", "-a", "android.intent.action.MEDIA_SCANNER_SCAN_FILE", "-d", "file://" + target)
     find("Import file", tap=True)
-    if not find(r"water\.json", tap=True, tries=2, optional=True):
+    if not find(r"water\.json", tries=2, optional=True):
         find("Show roots|Open navigation drawer|Show locations", tap=True)
         find("^Downloads$", tap=True)
-        find(r"water\.json", tap=True)
+    find(r"water\.json", tap=True, tile=True)
+    if find(r"water\.json", tries=1, optional=True):
+        screen("picker")
+        find(r"water\.json", tap=True, tile=True)
     find("Glasses of water")
     screen("import")
     find("Save & pin", tap=True)
