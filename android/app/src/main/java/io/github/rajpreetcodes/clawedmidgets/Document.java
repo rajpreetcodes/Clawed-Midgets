@@ -17,7 +17,10 @@ final class Document {
         try {
             JsonObject doc = JSON.fromJson(source, JsonObject.class);
             require(doc != null, "Paste a widget first.");
-            keys(doc, "version","title","theme","blocks");
+            if (doc.has("celebrate")) {
+                keys(doc, "version","title","theme","blocks","celebrate");
+                require(doc.getAsJsonPrimitive("celebrate").isBoolean(), "Celebrate must be true or false.");
+            } else keys(doc, "version","title","theme","blocks");
             integer(doc.get("version"), 1, 1);
             string(doc, "title", 48);
             require(THEMES.contains(string(doc,"theme",8)), "Unknown theme.");
@@ -94,6 +97,24 @@ final class Document {
         for (JsonElement b : d.getAsJsonArray("blocks"))
             if (b.getAsJsonObject().get("type").getAsString().equals("feed")) return true;
         return false;
+    }
+
+    static String completion(JsonObject d) {
+        if (d.has("celebrate") && !d.get("celebrate").getAsBoolean()) return "";
+        boolean tasks = false, all = true, counter = false;
+        for (JsonElement item : d.getAsJsonArray("blocks")) {
+            JsonObject b = item.getAsJsonObject();
+            if (b.has("value")) {
+                counter = true;
+                if (b.get("value").getAsInt() >= b.get("goal").getAsInt()) return "Goal reached";
+            }
+            if (b.has("checked")) {
+                tasks = true;
+                all &= b.get("checked").getAsBoolean();
+            }
+        }
+        if (!tasks || !all) return "";
+        return counter ? "List done" : "All done";
     }
 
     static void act(JsonObject d, int index, int direction) {

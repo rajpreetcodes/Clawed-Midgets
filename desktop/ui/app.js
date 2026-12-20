@@ -145,7 +145,8 @@ function composer() {
   $('hint').textContent=provider.mode==='manual'?'Send copies a prompt for your assistant. Import its JSON reply.':
     provider.mode==='offline'?'Offline mode · Choose a provider for AI chat':'Enter to send · Shift + Enter for a new line';
   const count=c.doc?.blocks.find(b=>b.type==='counter');
-  const prompts=c.doc?[...(count?['Set goal to '+(count.goal===10?8:10)]:[]),c.doc.theme==='lilac'?'Make it mint':'Make it lilac','Add a checklist']:[];
+  const prompts=c.doc?[...(count?['Set goal to '+(count.goal===10?8:10)]:[]),c.doc.theme==='lilac'?'Make it mint':'Make it lilac',
+    c.doc.celebrate===false?'Enable celebrations':completion(c.doc).length?'Disable celebrations':'Add a checklist']:[];
   $('suggestions').innerHTML=prompts.map(p=>'<button data-do="suggest">'+p+'</button>').join('');
 }
 function addVersion(c,m,doc) {
@@ -173,22 +174,35 @@ async function send(input,starter=null) {
     let result;
     if(mode==='offline') {
       if(!starter)step('parse local edit');
-      result=offline(input,c.doc,examples,step,starter);
+      const last=c.messages.at(-1);
+      let request=input;
+      if(!starter && last?.needs==='date' && /^\d{4}-\d\d-\d\d$/.test(input.trim()))
+        request=last.request+' on '+input.trim();
+      if(!starter && last?.needs==='series' && /^\d+(?:\s*,\s*\d+)+$/.test(input.trim()))
+        request=last.request+' '+input.trim();
+      result=offline(request,c.doc,examples,step,starter);
+      if(result.needs)turn.needs=result.needs;
     } else if(mode==='manual'){
       step('copy widget instructions');
       await host('copy',{text:instruction(instructions,c,input,true)});
       turn.manual=true;
       result={reply:'Prompt copied. Paste it into ChatGPT or another assistant, then use Import widget to paste the JSON reply here.',widget:null};
     } else {
-      step('prepare conversation');
-      const call=host('generate',{prompt:instruction(instructions,c,input,false)},step);
+      step('apply widget design guidance');
+      const call=host('generate',instruction(instructions,c,input,false),step);
       job.id=call.id;
       const raw=await call;
       step('parse assistant reply');
       result=parseReply(raw);
     }
     if(result.widget) {
+      designDefaults(result.widget,c.doc,input);
       step('validate widget v1');
+      if(result.widget.celebrate!==false){
+        const types=result.widget.blocks.map(b=>b.type);
+        if(types.includes('counter'))step('enable goal feedback');
+        if(types.includes('check'))step('enable checklist completion');
+      }
       addVersion(c,turn,result.widget);
       step('render preview');
       tab='preview'; state.hide=false;
@@ -219,6 +233,28 @@ function blockMarkup(b,i) {
   if(b.type==='chart')return label+'<div class="bars">'+b.values.map(v=>'<i title="'+v+'" style="height:'+Math.max(6,100*v/Math.max(1,...b.values))+'%"></i>').join('')+'</div>';
   return label+'<div class="widgettext">'+(b.type==='text'?esc(b.text):'Connect a feed on your phone')+'</div>';
 }
+function celebrate(before,doc){
+  const won=completion(doc).find(id=>!before.includes(id));
+  if(won===undefined)return;
+  const card=document.querySelector('.widget');
+  if(!card)return;
+  $('milestone').textContent=won==='checklist'?'All tasks complete':doc.blocks[won].label+' goal reached';
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const burst=document.createElement('div');
+  burst.className='burst';
+  burst.setAttribute('aria-hidden','true');
+  const palette=['#7540ca','#ffb81c','#ed5495','#007b72','#fffdf2'];
+  for(let i=0;i<24;i++){
+    const chip=document.createElement('i');
+    const angle=i/24*2*Math.PI;
+    const radius=0.62+(i%4)*.12;
+    chip.style.cssText='--dx:'+Math.round(Math.cos(angle)*card.clientWidth*.55*radius)+'px;--dy:'+
+      Math.round(Math.sin(angle)*card.clientHeight*.56*radius)+'px;--spin:'+(i*59%500+180)+'deg;background:'+palette[i%5]+';animation-delay:'+(i%5)*23+'ms';
+    burst.append(chip);
+  }
+  card.append(burst);
+  setTimeout(()=>burst.remove(),1150);
+}
 function device(doc) {
   const android=state.platform==='Android';
   const size=state.size;
@@ -226,8 +262,11 @@ function device(doc) {
   let card='<div class="emptyCard">'+icon('layers',22)+'<b>Widget preview</b><span>Your design will appear here</span></div>';
   if(doc){
     const blocks=doc.blocks.slice(0,limit);
+    const done=completion(doc);
+    const success=done.some(id=>id!=='checklist')?'Goal reached':done.length?
+      (doc.blocks.some(b=>b.type==='counter')?'List done':'All done'):'';
     card='<div class="widget '+size+(doc.theme==='midnight'?' night':'')+'" style="background:'+themes[doc.theme]+'"><div class="wtitle">'+
-      '<strong>'+esc(doc.title)+'</strong>'+(doc.blocks.length>limit?'<small>+'+(doc.blocks.length-limit)+'</small>':'')+'</div>'+
+      '<strong>'+esc(doc.title)+'</strong>'+(success?'<span class="achievement" title="'+success+'">'+icon('check',13)+'<span>'+success+'</span></span>':'')+(doc.blocks.length>limit?'<small>+'+(doc.blocks.length-limit)+'</small>':'')+'</div>'+
       blocks.map((b,i)=>'<div class="block">'+blockMarkup(b,i)+'</div>').join('')+'</div>';
   }
   const tint=android?'android':'apple';
@@ -358,10 +397,12 @@ async function act(b) {
     case 'size':state.size=key;preview();return persist();
     case 'touch':{
       if(activeJob?.chat===c) return toast('Wait for the reply before testing controls.');
+      const before=completion(c.doc);
       const row=c.doc.blocks[n];
       if(row.type==='counter')row.value=Math.min(999999,Math.max(0,row.value+Number(b.dataset.step)));
       if(row.type==='check')row.checked=!row.checked;
-      preview();composer();return persist();
+      $('milestone').textContent='';
+      preview();composer();celebrate(before,c.doc);return persist();
     }
     case 'copyDoc':await host('copy',{text:$('source').value});return toast('JSON copied');
     case 'copyReply':await host('copy',{text:c.messages[n].reply||c.messages[n].error});return toast('Copied');

@@ -88,11 +88,15 @@ public class HomeWidget extends AppWidgetProvider {
         out.setOnClickPendingIntent(R.id.widget,PendingIntent.getActivity(c,instance,open,
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
         out.removeAllViews(R.id.rows);
+        String result = d == null ? "" : Document.completion(d);
+        out.setViewVisibility(R.id.achievement,result.isEmpty() ? View.GONE : View.VISIBLE);
         if (d != null) {
             int bg = background(d);
             int ink = ink(d);
             out.setColorStateList(R.id.widget,"setBackgroundTintList",ColorStateList.valueOf(bg));
             out.setTextColor(R.id.title,ink);
+            out.setTextColor(R.id.achievement,ink);
+            out.setTextViewText(R.id.achievement,"★ " + result);
             int height = m.getAppWidgetOptions(instance).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT,144);
             int count = Math.max(1,(height-48)/48);
             int size = d.getAsJsonArray("blocks").size();

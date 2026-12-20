@@ -102,15 +102,27 @@ struct Document: Codable, Equatable {
     var title: String
     var theme: Theme
     var blocks: [Block]
+    var celebrate: Bool? = nil
     var hasFeed: Bool { blocks.contains { $0.type == .feed } }
+
+    var completion: String? {
+        guard celebrate != false else { return nil }
+        if blocks.contains(where: { $0.type == .counter && ($0.value ?? 0) >= ($0.goal ?? 1) }) {
+            return "Goal reached"
+        }
+        let tasks = blocks.filter { $0.type == .check }
+        guard !tasks.isEmpty, tasks.allSatisfy({ $0.checked == true }) else { return nil }
+        return blocks.contains(where: { $0.type == .counter }) ? "List done" : "All done"
+    }
 
     static func parse(_ raw: String) throws -> Document {
         guard raw.utf8.count <= 16_384 else { throw Problem("Widget JSON exceeds 16 KiB.") }
         let bytes = Data(raw.utf8)
         guard let root = try? JSONSerialization.jsonObject(with: bytes) as? [String: Any],
-              Set(root.keys) == ["version", "title", "theme", "blocks"],
+              Set(root.keys).subtracting(["celebrate"]) == ["version", "title", "theme", "blocks"],
               let rows = root["blocks"] as? [[String: Any]],
               let doc = try? JSONDecoder().decode(Document.self, from: bytes),
+              root["celebrate"] == nil || doc.celebrate != nil,
               doc.version == 1, doc.title.fits(48), (1...8).contains(rows.count),
               doc.blocks.filter({ $0.type == .feed }).count <= 1 else {
             throw Problem("Expected v1 JSON with a title (1–48 characters), theme and 1–8 blocks. Use at most one feed.")

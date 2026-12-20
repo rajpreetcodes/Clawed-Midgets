@@ -11,8 +11,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/rajpreetcodes/Clawed-Midgets/releases/download/v0.2.0/ClawedMidgets.exe"><strong>Windows desktop</strong></a>
-  · <a href="https://github.com/rajpreetcodes/Clawed-Midgets/releases/download/v0.1.0/Clawed-Midgets-0.1.0.apk"><strong>Android APK</strong></a>
+  <a href="https://github.com/rajpreetcodes/Clawed-Midgets/releases/download/v0.3.0/ClawedMidgets.exe"><strong>Windows desktop</strong></a>
+  · <a href="https://github.com/rajpreetcodes/Clawed-Midgets/releases/download/v0.3.0/Clawed-Midgets-0.3.0.apk"><strong>Android APK</strong></a>
   · <a href="#build-from-source">Build for iPhone or iPad</a>
   · <a href="shared/examples">Browse examples</a>
 </p>
@@ -32,6 +32,16 @@ The app starts offline. Choose **Provider settings** for free-form AI chat. Open
 **Move a widget to your phone** with **Export** or **JSON → Copy**. On Android, paste the JSON into the widget editor. On iOS, use **Import JSON file** or paste the JSON. Save the design and pin it. A transfer is a snapshot. Subsequent changes are local to each device.
 
 Chats and drafts are stored in `%LOCALAPPDATA%\ClawedMidgets\workspace.json`. Windows protects the saved connection using DPAPI for the current user. Switching providers replaces the stored connection. Direct AI requests include the current design and up to five preceding turns. Secrets are excluded from exports. Keep sensitive information out of chat messages.
+
+## What the designer adds
+
+Try **“Make a water tracker.”** A fresh tracker starts at zero with an editable eight-glass target. Tap **+** to log a glass and **−** to undo. The eighth tap earns a badge and a short burst of confetti in the Windows preview. The ninth keeps the badge without replaying the animation. Counters keep their values across midnight.
+
+Every AI request uses [shared design instructions](shared/prompt.txt). They ask the model to respect explicit choices, preserve progress and add one or two useful details. Direct API connections send the instructions separately from the request. OpenCode CLI and copied prompts include both in one message. Responses still have to pass widget validation. Review the preview before saving.
+
+The offline Windows editor handles simple requests too. Try **“Scoreboard, first to 21”** for matching targets or **“Checklist: keys, wallet, tickets”** for tappable items. For **“Countdown to finals”**, it asks for the missing date.
+
+Mobile widgets show a star on completion. Phone launchers control the animation. Ask for **“No animations”** or switch off celebrations in the mobile editor for a quiet design. The optional `"celebrate": false` field requires version 0.3.0 or newer. The preview respects reduced motion and keeps the badge visible.
 
 ## Mobile apps
 

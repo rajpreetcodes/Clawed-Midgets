@@ -21,17 +21,19 @@ sealed record Provider(string Mode = "offline", string Name = "Offline", string 
             throw new InvalidOperationException("Use a full HTTPS endpoint and model ID. HTTP is allowed for localhost only.");
     }
 
-    public async Task<string> Run(string prompt, Action<string> log, CancellationToken token)
+    public async Task<string> Run(string system, string prompt, Action<string> log, CancellationToken token)
     {
         Validate();
-        if (Mode == "cli") return await OpenCode(prompt,log,token);
+        if (Mode == "cli") return await OpenCode(system+"\n\nUser context and request:\n"+prompt,log,token);
         if (Mode != "api") throw new InvalidOperationException("Connect an AI provider first.");
         var url = new Uri(Endpoint);
         log("POST " + url.GetLeftPart(UriPartial.Path));
         using var client = new HttpClient(new HttpClientHandler { AllowAutoRedirect=false, UseCookies=false });
         using var request = new HttpRequestMessage(HttpMethod.Post,url);
         if (Key != "") request.Headers.Authorization = new AuthenticationHeaderValue("Bearer",Key);
-        var body = new { model=Model, messages=new[] { new {role="user", content=prompt} } };
+        var body = new { model=Model, messages=new[] {
+            new {role="system", content=system}, new {role="user", content=prompt}
+        } };
         request.Content = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json");
         using var response = await client.SendAsync(request,HttpCompletionOption.ResponseHeadersRead,token);
         if (!response.IsSuccessStatusCode)

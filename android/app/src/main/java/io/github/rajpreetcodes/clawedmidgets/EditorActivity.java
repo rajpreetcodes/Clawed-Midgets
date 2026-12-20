@@ -107,6 +107,8 @@ public class EditorActivity extends Screen {
         int ink = HomeWidget.ink(draft);
         LinearLayout panel = card(preview,HomeWidget.background(draft));
         text(panel,draft.get("title").getAsString(),24,true,ink,4);
+        String result = Document.completion(draft);
+        if (!result.isEmpty()) text(panel,"★ " + result,15,true,ink,4);
         for (int i=0;i<draft.getAsJsonArray("blocks").size();i++) {
             final int index=i;
             JsonObject b = Document.block(draft,index);
@@ -129,6 +131,19 @@ public class EditorActivity extends Screen {
         button(preview,id==null ? "Save widget" : "Save changes",YELLOW,v->save());
         LinearLayout actions = row(preview);
         button(actions,"Copy JSON",PAPER,v->copy(draft.toString()));
+        if (draft.getAsJsonArray("blocks").asList().stream().anyMatch(item ->
+                item.getAsJsonObject().has("value") || item.getAsJsonObject().has("checked"))) {
+            CheckBox celebrations = new CheckBox(this);
+            celebrations.setText(R.string.celebrations);
+            celebrations.setTextColor(INK);
+            celebrations.setChecked(!draft.has("celebrate") || draft.get("celebrate").getAsBoolean());
+            celebrations.setOnCheckedChangeListener((button,enabled)->{
+                JsonObject next = draft.deepCopy();
+                if (enabled) next.remove("celebrate"); else next.addProperty("celebrate",false);
+                apply(next);
+            });
+            add(preview,celebrations,8);
+        }
         if (id!=null) {
             button(actions,"Pin saved",MINT,v->{
                 if (changed()) { toast("Save your changes before pinning."); return; }
@@ -152,9 +167,17 @@ public class EditorActivity extends Screen {
 
     private void control(LinearLayout line,String symbol,String operation,JsonObject b,int index,int direction) {
         Button control = button(line,symbol,YELLOW,v->{
+            boolean wasIncomplete = Document.completion(draft).isEmpty();
             Document.act(draft,index,direction);
             revision++;
             render();
+            if (wasIncomplete && !Document.completion(draft).isEmpty() && android.animation.ValueAnimator.areAnimatorsEnabled()) {
+                View panel = preview.getChildAt(0);
+                panel.setScaleX(.94f);
+                panel.setScaleY(.94f);
+                panel.animate().scaleX(1).scaleY(1).setDuration(400)
+                        .setInterpolator(new android.view.animation.OvershootInterpolator(2)).start();
+            }
         });
         control.setContentDescription(operation+b.get("label").getAsString());
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(dp(48),dp(48));
@@ -374,6 +397,8 @@ public class EditorActivity extends Screen {
         generate.setText(R.string.generate);
         if (start!=revision) { status.setText(R.string.retry); return; }
         if (error!=null) { status.setText(error); return; }
+        if (draft!=null && draft.has("celebrate") && !doc.has("celebrate") && !draft.get("celebrate").getAsBoolean())
+            doc.addProperty("celebrate",false);
         apply(doc);
         prompt.setText("");
         providerNote();

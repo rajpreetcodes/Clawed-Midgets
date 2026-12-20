@@ -6,6 +6,7 @@
     <string name="add">+</string>
     <string name="cancel">Cancel</string>
     <string name="generate">Generate</string>
+    <string name="celebrations">Celebrate completed goals and checklists</string>
     <string name="creating">Creating preview…</string>
     <string name="stale">This widget changed elsewhere. Reload before saving.</string>
     <string name="retry">Draft changed while waiting. Retry with your latest edits.</string>

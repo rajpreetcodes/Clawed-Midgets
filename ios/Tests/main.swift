@@ -29,10 +29,26 @@ for bad in [#"{"type":"feed","label":"A"},{"type":"feed","label":"B"}"#,
     expectInvalid(sample.replacingOccurrences(of: counter, with: bad))
 }
 var draft = try Document.parse(sample)
+var water = Document.starters[0]
+for _ in 0..<7 { water.tap(0, by: 1) }
+precondition(water.completion == nil)
+water.tap(0, by: 1)
+precondition(water.completion == "Goal reached")
+water.tap(0, by: 1)
+precondition(water.completion == "Goal reached")
+water.celebrate = false
+let quietWater = try Document.parse(water.json())
+precondition(quietWater.celebrate == false && quietWater.completion == nil)
+for invalid in ["null", "1", "\"false\""] {
+    expectInvalid(try water.json().replacingOccurrences(of: "false", with: invalid))
+}
 draft.tap(0, by: -1)
 draft.tap(0, by: -1)
 draft.tap(1, by: 1)
 precondition(draft.blocks[0].value == 0 && draft.blocks[1].checked == true)
+precondition(draft.completion == "List done")
+draft.tap(1, by: 1)
+precondition(draft.completion == nil)
 precondition(Day.parse("2024-02-29") != nil && Day.parse("2024-02-30") == nil)
 precondition(Day.parse("0000-01-01") == nil && Day.parse("2100-02-29") == nil)
 precondition(Day.parse("2026-01-1") == nil)

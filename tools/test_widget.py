@@ -17,6 +17,14 @@ class Contract(unittest.TestCase):
                 raw = path.read_text(encoding="utf-8")
                 self.assertEqual(widget.decode(raw), json.loads(raw))
 
+    def test_celebration_setting(self):
+        for choice in [True, False]:
+            doc = dict(self.water, celebrate=choice)
+            self.assertEqual(widget.decode(json.dumps(doc)), doc)
+        for invalid in [1, "false", None]:
+            with self.assertRaises(ValueError):
+                widget.decode(json.dumps(dict(self.water, celebrate=invalid)))
+
     def test_bounds_and_permissions(self):
         def with_block(**kw):
             return dict(self.water, blocks=[dict(label="A", **kw)])

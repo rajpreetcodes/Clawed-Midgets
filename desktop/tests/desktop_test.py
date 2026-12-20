@@ -20,8 +20,13 @@ class Fixture(BaseHTTPRequestHandler):
         assert "fixture-only" not in (body := self.rfile.read(int(self.headers["Content-Length"])).decode())
         request = json.loads(body)
         assert request["model"] == "fixture"
-        prompt = request["messages"][0]["content"]
-        assert '"title":"Water tracker"' in prompt and "12" in prompt
+        system, user = request["messages"]
+        assert system["role"] == "system" and "useful, reversible details" in system["content"]
+        assert user["role"] == "user"
+        prompt = user["content"]
+        assert json.loads(prompt)["request"] in {"Change the goal to 17", "Explain the change", "Simulate invalid data", "Simulate rate limit"}
+        current = json.loads(prompt)["current"]
+        assert current["title"] == "Water tracker" and current["blocks"][0]["goal"] == (17 if calls else 12)
         calls.append(self.path)
         if "Simulate rate limit" in prompt:
             self.send_error(429)
@@ -47,8 +52,13 @@ for file in files:
     (ROOT / file).unlink(missing_ok=True)
 with ThreadingHTTPServer(("127.0.0.1", 0), Fixture) as server:
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    env = dict(os.environ, CM_TEST_URL=f"http://127.0.0.1:{server.server_port}/v1/chat/completions")
-    app = subprocess.run([exe, "--smoke-test"], cwd=ROOT, env=env, timeout=75)
+    for motion in ("reduce", "no-preference"):
+        calls.clear()
+        env = dict(os.environ, CM_TEST_MOTION=motion, CM_TEST_URL=f"http://127.0.0.1:{server.server_port}/v1/chat/completions")
+        app = subprocess.run([exe, "--smoke-test"], cwd=ROOT, env=env, timeout=75)
+        if app.returncode != 0 or len(calls) != 4:
+            break
+        print("Passed", motion)
     server.shutdown()
 for file in files:
     if (ROOT / file).exists():

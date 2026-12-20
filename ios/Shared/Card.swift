@@ -20,6 +20,7 @@ extension Theme {
 }
 
 struct Card: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let document: Document
     var feed: Feed?
     var now = Date()
@@ -33,10 +34,23 @@ struct Card: View {
             HStack(spacing: 4) {
                 Text(document.title).font(.headline.bold()).lineLimit(1)
                 Spacer(minLength: 0)
+                if let result = document.completion {
+                    HStack(spacing: 3) {
+                        Image(systemName: "star.fill")
+                        if !compact { Text(result) }
+                    }
+                    .font(.caption2.bold())
+                    .foregroundStyle(Color.ink)
+                    .padding(.horizontal, 6).padding(.vertical, 3)
+                    .background(Color.lemon, in: Capsule())
+                    .accessibilityElement(children: .ignore).accessibilityLabel(Text(result))
+                    .transition(reduceMotion ? .identity : .scale.combined(with: .opacity))
+                }
                 if document.blocks.count > limit {
                     Text("+\(document.blocks.count - limit)").font(.caption.bold())
                 }
             }
+            .animation(reduceMotion ? nil : .spring(response: 0.38, dampingFraction: 0.62), value: document.completion)
             ForEach(Array(document.blocks.prefix(limit).indices), id: \.self) { index in
                 let block = document.blocks[index]
                 Rectangle().fill(document.theme.foreground.opacity(0.23)).frame(height: 1)

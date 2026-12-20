@@ -46,6 +46,12 @@ struct Editor: View {
                             Text(theme.rawValue.capitalized).tag(theme)
                         }
                     }
+                    if draft.blocks.contains(where: { $0.type == .counter || $0.type == .check }) {
+                        Toggle("Celebrate completed goals and checklists", isOn: Binding(
+                            get: { draft.celebrate != false },
+                            set: { draft.celebrate = $0 ? nil : false }
+                        ))
+                    }
                 }
                 blocks
                 if draft.hasFeed { source }
@@ -118,7 +124,7 @@ struct Editor: View {
             }
             Button("Copy prompt", systemImage: "doc.on.clipboard") {
                 attempt {
-                    UIPasteboard.general.string = try prompt()
+                    UIPasteboard.general.string = try Exchange.instructions() + "\n" + prompt()
                     message = "Paste this prompt into your assistant, then bring its JSON reply back here."
                 }
             }
@@ -216,7 +222,8 @@ struct Editor: View {
             defer { busy = false }
             do {
                 guard let provider = try ProviderSettings.load() else { showSettings = true; return }
-                let response = try await provider.generate(prompt())
+                var response = try await provider.generate(prompt())
+                if draft.celebrate == false && response.celebrate == nil { response.celebrate = false }
                 replace(response)
                 request = ""
             } catch { issue = error.localizedDescription }

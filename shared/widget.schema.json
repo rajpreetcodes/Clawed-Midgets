@@ -11,6 +11,11 @@
     "blocks"
   ],
   "properties": {
+    "celebrate": {
+      "type": "boolean",
+      "default": true,
+      "description": "Allow brief completion feedback when a goal or checklist is finished."
+    },
     "version": {
       "const": 1
     },

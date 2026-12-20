@@ -53,7 +53,17 @@ try:
     screen("home")
     find("Decrease Glasses today", tap=True)
     find("0 / 8")
-    print("Both native launcher actions worked.")
+    for _ in range(8):
+        find("Increase Glasses today", tap=True)
+    find("Goal reached")
+    screen("goal")
+    find("Increase Glasses today", tap=True)
+    find("9 / 8")
+    for _ in range(2):
+        find("Decrease Glasses today", tap=True)
+    find("7 / 8")
+    assert "Goal reached" not in (shots / "latest.xml").read_text(encoding="utf-8")
+    print("Both native launcher actions, completion, overshoot and undo worked.")
 finally:
     screen("last")
     (shots / "crash.txt").write_bytes(adb("logcat", "-b", "crash", "-d", "-t", 80))

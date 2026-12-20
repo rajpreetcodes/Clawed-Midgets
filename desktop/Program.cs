@@ -215,10 +215,11 @@ internal sealed class Studio : Form
     {
         var config = GetProvider();
         var prompt = data["prompt"]!.GetValue<string>();
+        var system = data["system"]!.GetValue<string>();
         using var source = new CancellationTokenSource(TimeSpan.FromMinutes(3));
         jobs.Add(id, source);
         try {
-            return await config.Run(prompt,
+            return await config.Run(system, prompt,
                 line => Reply(new { id, activity = line }), source.Token);
         }
         finally { jobs.Remove(id); }
@@ -229,6 +230,10 @@ internal sealed class Studio : Form
     {
         try {
             Environment.ExitCode = 1;
+            // Exercise both accessibility settings in the isolated test WebView only.
+            var motion = Environment.GetEnvironmentVariable("CM_TEST_MOTION") == "reduce" ? "reduce" : "no-preference";
+            await core.CallDevToolsProtocolMethodAsync("Emulation.setEmulatedMedia",
+                JsonSerializer.Serialize(new { features = new[] { new { name="prefers-reduced-motion", value=motion } } }));
             var tests = File.ReadAllText("tests/smoke.js").Replace("TEST_ENDPOINT",
                 JsonSerializer.Serialize(Environment.GetEnvironmentVariable("CM_TEST_URL")));
             await core.ExecuteScriptAsync(tests);
@@ -237,7 +242,7 @@ internal sealed class Studio : Form
                 var status = await core.ExecuteScriptAsync("window.testResult || ''");
                 if (status == "\"\"") continue;
                 File.WriteAllText("smoke-result.txt",status);
-                if (status == "\"passed\"") Environment.ExitCode = 0;
+                if (status == JsonSerializer.Serialize("passed " + motion)) Environment.ExitCode = 0;
                 break;
             }
             await using var screenshot = File.Create("smoke.png");

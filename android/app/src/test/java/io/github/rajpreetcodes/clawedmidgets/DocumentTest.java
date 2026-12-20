@@ -5,6 +5,25 @@ import org.junit.Test;
 import com.google.gson.JsonObject;
 
 public class DocumentTest {
+    @Test public void completionTracksProgressAndQuietMode() {
+        JsonObject water = Document.starter("Water");
+        for (int i=0; i<7; i++) Document.act(water,0,1);
+        assertEquals("",Document.completion(water));
+        Document.act(water,0,1);
+        assertEquals("Goal reached",Document.completion(water));
+        Document.act(water,0,1);
+        assertEquals("Goal reached",Document.completion(water));
+        water.addProperty("celebrate",false);
+        assertEquals("",Document.completion(Document.parse(water.toString())));
+        water.addProperty("celebrate","false");
+        assertThrows(IllegalArgumentException.class, () -> Document.parse(water.toString()));
+        JsonObject tasks = Document.starter("Checklist");
+        for (int i=0; i<3; i++) Document.act(tasks,i,1);
+        assertEquals("All done",Document.completion(tasks));
+        Document.act(tasks,1,1);
+        assertEquals("",Document.completion(tasks));
+    }
+
     @Test public void startersAndActions() {
         for (String name : Document.STARTERS) {
             JsonObject d = Document.starter(name);

@@ -63,7 +63,10 @@ struct ProviderSettings: Codable {
         if !key.clean.isEmpty { request.setValue("Bearer \(key.clean)", forHTTPHeaderField: "Authorization") }
         request.httpBody = try JSONSerialization.data(withJSONObject: [
             "model": model.clean,
-            "messages": [["role": "user", "content": prompt]]
+            "messages": [
+                ["role": "system", "content": try Exchange.instructions()],
+                ["role": "user", "content": prompt]
+            ]
         ])
         let data = try await Network.request(request, limit: 256 * 1024)
         guard let response = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
@@ -77,12 +80,15 @@ struct ProviderSettings: Codable {
 }
 
 enum Exchange {
-    static func prompt(_ request: String, current: Document?) throws -> String {
+    static func instructions() throws -> String {
         guard let file = Bundle.main.url(forResource: "prompt", withExtension: "txt") else {
             throw Problem("The app bundle is missing prompt.txt.")
         }
-        var result = try String(contentsOf: file, encoding: .utf8)
-        result += "\nLocal date: \(Day.iso(Date()))"
+        return try String(contentsOf: file, encoding: .utf8)
+    }
+
+    static func prompt(_ request: String, current: Document?) throws -> String {
+        var result = "Local date: \(Day.iso(Date()))"
         if let current { result += "\nCurrent widget:\n\(try current.json())" }
         result += "\nRequest:\n\(request.clean)"
         return result
