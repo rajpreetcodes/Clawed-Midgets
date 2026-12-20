@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">Clawed Midgets</string>
+    <string name="description">Pin a counter, checklist, chart or another saved widget.</string>
+    <string name="choose">Choose a widget</string>
+    <style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">#6C48B6</item>
+        <item name="android:windowBackground">#FFF9EF</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>

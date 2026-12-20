@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "title": "Study desk",
+  "theme": "paper",
+  "blocks": [
+    {
+      "type": "counter",
+      "label": "Focus sessions",
+      "value": 2,
+      "goal": 4
+    },
+    {
+      "type": "check",
+      "label": "Review flashcards",
+      "checked": false
+    },
+    {
+      "type": "chart",
+      "label": "Minutes this week",
+      "values": [
+        20,
+        45,
+        30,
+        75,
+        50,
+        15,
+        35
+      ]
+    },
+    {
+      "type": "feed",
+      "label": "Study group update"
+    }
+  ]
+}

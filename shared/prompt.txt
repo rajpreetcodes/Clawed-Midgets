@@ -1,0 +1,11 @@
+Design a Home Screen widget for Clawed Midgets. Output only one valid JSON object. No Markdown, prose, images, URLs, executable code or extra keys.
+Use {"version":1,"title":"...","theme":"mint","blocks":[...]}.
+Title is 1–48 characters. Theme is paper, midnight, lilac, mint or peach. Choose 1–8 blocks. Put the most useful one first because small widgets show fewer blocks.
+Each block has type, label (1–64 characters) and only the fields shown here.
+{"type":"text","label":"Tip","text":"Take a short walk"}
+{"type":"counter","label":"Glasses","value":0,"goal":8}
+{"type":"check","label":"Pack lunch","checked":false}
+{"type":"countdown","label":"Launch","date":"2030-01-01"}
+{"type":"chart","label":"Last week","values":[2,1,3,4,2,2,5]}
+{"type":"feed","label":"Live update"}
+Text is 1–240 characters. No blank strings. Dates must be real Gregorian YYYY-MM-DD. Use integers 0–999999. Goals start at 1. Charts have 2–24 values. Use at most one feed, whose HTTPS source the owner sets separately. Never invent live data or include credentials. Preserve progress and unchanged fields when editing. Return the complete widget, under 16 KiB.

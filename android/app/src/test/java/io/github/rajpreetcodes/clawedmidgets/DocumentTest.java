@@ -1,0 +1,50 @@
+package io.github.rajpreetcodes.clawedmidgets;
+
+import static org.junit.Assert.*;
+import org.junit.Test;
+import com.google.gson.JsonObject;
+
+public class DocumentTest {
+    @Test public void startersAndActions() {
+        for (String name : Document.STARTERS) {
+            JsonObject d = Document.starter(name);
+            assertEquals(d, Document.parse(d.toString()));
+        }
+        JsonObject water = Document.starter("Water");
+        Document.act(water, 0, -1);
+        assertEquals(0, Document.block(water, 0).get("value").getAsInt());
+        Document.act(water, 0, 1);
+        assertEquals(1, Document.block(water, 0).get("value").getAsInt());
+        JsonObject tasks = Document.starter("Checklist");
+        Document.act(tasks, 1, 1);
+        assertTrue(Document.block(tasks, 1).get("checked").getAsBoolean());
+        Document.act(tasks, 1, 1);
+        assertFalse(Document.block(tasks, 1).get("checked").getAsBoolean());
+    }
+
+    @Test public void validatesEachBoundary() {
+        String base = Document.starter("Water").toString();
+        for (String bad : new String[]{base + "{}", "{broken}", base.replace("counter", "script"),
+                base.replace("\"value\":0", "\"value\":false"),base.replace("\"value\":0", "\"value\":-1"),
+                base.replace("\"value\":0", "\"value\":1.5"),base.replace("\"goal\":8", "\"goal\":0"),
+                base.replace("\"version\":1", "\"version\":2"),base.replace("\"version\":1", "\"version\":1,\"url\":\"x\""),
+                base.replace("paper", "ultraviolet").replace("mint","ultraviolet"),
+                " ".repeat(16384)+base}) {
+            assertThrows(bad, IllegalArgumentException.class, () -> Document.parse(bad));
+        }
+        JsonObject date = Document.starter("Countdown");
+        Document.block(date, 0).addProperty("date","2027-02-29");
+        assertThrows(IllegalArgumentException.class, () -> Document.parse(date.toString()));
+        JsonObject feed = Document.starter("Live feed");
+        feed.getAsJsonArray("blocks").add(Document.block(feed, 0).deepCopy());
+        assertThrows(IllegalArgumentException.class, () -> Document.parse(feed.toString()));
+    }
+
+    @Test public void countsCodePoints() {
+        JsonObject d = Document.starter("Water");
+        d.addProperty("title", "🌷".repeat(48));
+        assertEquals(d, Document.parse(d.toString()));
+        d.addProperty("title", "🌷".repeat(49));
+        assertThrows(IllegalArgumentException.class, () -> Document.parse(d.toString()));
+    }
+}

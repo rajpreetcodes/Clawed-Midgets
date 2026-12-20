@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "title": "Before I leave",
+  "theme": "peach",
+  "blocks": [
+    {
+      "type": "check",
+      "label": "Keys",
+      "checked": false
+    },
+    {
+      "type": "check",
+      "label": "Wallet",
+      "checked": false
+    },
+    {
+      "type": "check",
+      "label": "Earbuds",
+      "checked": false
+    },
+    {
+      "type": "check",
+      "label": "Water bottle",
+      "checked": false
+    }
+  ]
+}

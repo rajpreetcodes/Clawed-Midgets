@@ -1,0 +1,25 @@
+# Local configuration and provider credentials
+.env
+.env.*
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+local.properties
+*.xcuserstate
+xcuserdata/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+__pycache__/
+.venv/
+.gradle/
+build/
+DerivedData/
+*.xcodeproj/
+*.xcworkspace/
+*.apk
+*.ipa
+*.aab
+*.log

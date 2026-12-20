@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "title": "Stay hydrated",
+  "theme": "mint",
+  "blocks": [
+    {
+      "type": "counter",
+      "label": "Glasses of water",
+      "value": 0,
+      "goal": 8
+    }
+  ]
+}

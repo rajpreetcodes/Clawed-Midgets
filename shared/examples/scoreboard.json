@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "title": "First to 11",
+  "theme": "midnight",
+  "blocks": [
+    {
+      "type": "counter",
+      "label": "Home",
+      "value": 0,
+      "goal": 11
+    },
+    {
+      "type": "counter",
+      "label": "Away",
+      "value": 0,
+      "goal": 11
+    }
+  ]
+}

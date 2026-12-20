@@ -1,0 +1,217 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Clawed Midgets widget v1",
+  "description": "Limit serialized documents to 16,384 UTF-8 bytes. Enable date-format validation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "title",
+    "theme",
+    "blocks"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 48,
+      "pattern": "\\S"
+    },
+    "theme": {
+      "enum": [
+        "paper",
+        "midnight",
+        "lilac",
+        "mint",
+        "peach"
+      ]
+    },
+    "blocks": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "minContains": 0,
+      "maxContains": 1,
+      "contains": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "feed"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/text"
+          },
+          {
+            "$ref": "#/$defs/counter"
+          },
+          {
+            "$ref": "#/$defs/check"
+          },
+          {
+            "$ref": "#/$defs/countdown"
+          },
+          {
+            "$ref": "#/$defs/chart"
+          },
+          {
+            "$ref": "#/$defs/feed"
+          }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "label",
+        "text"
+      ],
+      "properties": {
+        "type": {
+          "const": "text"
+        },
+        "label": {
+          "$ref": "#/$defs/label"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "pattern": "\\S"
+        }
+      }
+    },
+    "counter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "label",
+        "value",
+        "goal"
+      ],
+      "properties": {
+        "type": {
+          "const": "counter"
+        },
+        "label": {
+          "$ref": "#/$defs/label"
+        },
+        "value": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 999999
+        },
+        "goal": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 999999
+        }
+      }
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "label",
+        "checked"
+      ],
+      "properties": {
+        "type": {
+          "const": "check"
+        },
+        "label": {
+          "$ref": "#/$defs/label"
+        },
+        "checked": {
+          "type": "boolean"
+        }
+      }
+    },
+    "countdown": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "label",
+        "date"
+      ],
+      "properties": {
+        "type": {
+          "const": "countdown"
+        },
+        "label": {
+          "$ref": "#/$defs/label"
+        },
+        "date": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        }
+      }
+    },
+    "chart": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "label",
+        "values"
+      ],
+      "properties": {
+        "type": {
+          "const": "chart"
+        },
+        "label": {
+          "$ref": "#/$defs/label"
+        },
+        "values": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 24,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999
+          }
+        }
+      }
+    },
+    "feed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "label"
+      ],
+      "properties": {
+        "type": {
+          "const": "feed"
+        },
+        "label": {
+          "$ref": "#/$defs/label"
+        }
+      }
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "\\S"
+    }
+  }
+}

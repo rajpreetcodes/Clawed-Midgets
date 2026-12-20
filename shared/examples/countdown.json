@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "title": "New year",
+  "theme": "lilac",
+  "blocks": [
+    {
+      "type": "countdown",
+      "label": "Days until 2030",
+      "date": "2030-01-01"
+    },
+    {
+      "type": "text",
+      "label": "Resolution",
+      "text": "Make something every week."
+    }
+  ]
+}
