@@ -1,0 +1,27 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:gravity="center_vertical">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:orientation="vertical" android:paddingEnd="6dp">
+            <TextView android:id="@+id/counter_label" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:textSize="14sp"
+                android:maxLines="1" android:ellipsize="end"/>
+            <TextView android:id="@+id/summary" android:layout_width="match_parent"
+                android:layout_height="36dp" android:textStyle="bold" android:maxLines="1"
+                android:autoSizeTextType="uniform" android:autoSizeMinTextSize="12sp"
+                android:autoSizeMaxTextSize="28sp" android:autoSizeStepGranularity="1sp"/>
+        </LinearLayout>
+        <TextView android:id="@+id/minus" android:layout_width="48dp" android:layout_height="48dp"
+            android:gravity="center" android:textSize="22sp" android:text="@string/subtract"
+            android:background="@drawable/round"/>
+        <TextView android:id="@+id/plus" android:layout_width="48dp" android:layout_height="48dp"
+            android:layout_marginStart="6dp" android:gravity="center" android:textSize="22sp"
+            android:text="@string/add" android:background="@drawable/round"/>
+    </LinearLayout>
+    <ProgressBar android:id="@+id/goal" style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent" android:layout_height="12dp"
+        android:layout_marginBottom="4dp" android:progressTint="#7344C5"
+        android:progressBackgroundTint="#3380709A"/>
+</LinearLayout>

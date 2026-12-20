@@ -37,7 +37,7 @@ package = "io.github.rajpreetcodes.clawedmidgets"
 shots = Path("screenshots")
 shots.mkdir(exist_ok=True)
 try:
-    adb("install", "-r", "android/app/build/outputs/apk/debug/app-debug.apk")
+    adb("install", "-r", "app.apk")
     adb("shell", "am", "start", "-W", "-n", package + "/.MainActivity")
     find("New widget")
     screen("library")

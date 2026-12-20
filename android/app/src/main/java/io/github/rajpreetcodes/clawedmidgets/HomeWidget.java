@@ -100,10 +100,19 @@ public class HomeWidget extends AppWidgetProvider {
             out.setTextViewText(R.id.title,title);
             for (int n=0;n<Math.min(count,size);n++) {
                 JsonObject b = Document.block(d,n);
-                RemoteViews row = new RemoteViews(c.getPackageName(),R.layout.row);
-                row.setTextViewText(R.id.summary,summary(b,snapshot(store,id)));
-                row.setTextColor(R.id.summary,ink);
                 boolean countable = b.has("value"), check = b.has("checked");
+                boolean large = countable && size == 1 && height >= 130;
+                RemoteViews row = new RemoteViews(c.getPackageName(),large ? R.layout.single_counter : R.layout.row);
+                if (large) {
+                    int value = b.get("value").getAsInt(), goal = b.get("goal").getAsInt();
+                    row.setTextViewText(R.id.counter_label,b.get("label").getAsString());
+                    row.setTextColor(R.id.counter_label,ink);
+                    row.setTextViewText(R.id.summary,value+" / "+goal);
+                    row.setProgressBar(R.id.goal,goal,Math.min(value,goal),false);
+                } else {
+                    row.setTextViewText(R.id.summary,summary(b,snapshot(store,id)));
+                }
+                row.setTextColor(R.id.summary,ink);
                 row.setViewVisibility(R.id.minus,countable ? View.VISIBLE : View.GONE);
                 row.setViewVisibility(R.id.plus,countable || check ? View.VISIBLE : View.GONE);
                 if (countable) action(c,row,store,id,instance,b,n,-1);

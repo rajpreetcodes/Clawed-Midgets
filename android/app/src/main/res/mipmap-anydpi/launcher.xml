@@ -3,4 +3,5 @@
     <foreground>
         <inset android:inset="17%" android:drawable="@drawable/mascot"/>
     </foreground>
+    <monochrome android:drawable="@drawable/claws"/>
 </adaptive-icon>

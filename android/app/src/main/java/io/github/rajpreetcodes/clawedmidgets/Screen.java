@@ -51,6 +51,8 @@ abstract class Screen extends Activity {
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(MATCH_PARENT,WRAP_CONTENT);
         p.topMargin=dp(top);
         if (parent.getOrientation()==LinearLayout.HORIZONTAL) {
+            // Weighted children are remeasured without their top margin on some launchers.
+            p.topMargin=0;
             p.width=0;
             p.weight=1;
             if (parent.getChildCount()>0) p.setMarginStart(dp(8));
@@ -62,7 +64,8 @@ abstract class Screen extends Activity {
     LinearLayout row(LinearLayout parent) {
         LinearLayout line = new LinearLayout(this);
         line.setGravity(Gravity.CENTER_VERTICAL);
-        return add(parent,line,0);
+        line.setBaselineAligned(false);
+        return add(parent,line,10);
     }
 
     LinearLayout card(LinearLayout parent,int color) {

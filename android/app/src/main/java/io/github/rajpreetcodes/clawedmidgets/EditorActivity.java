@@ -158,7 +158,7 @@ public class EditorActivity extends Screen {
         });
         control.setContentDescription(operation+b.get("label").getAsString());
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(dp(48),dp(48));
-        p.setMargins(dp(6),dp(8),0,0);
+        p.setMargins(dp(6),0,0,0);
         control.setLayoutParams(p);
     }
 

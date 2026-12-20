@@ -29,8 +29,8 @@ A feed is a user-approved HTTPS GET returning an object with a nonblank `text` s
 
 ## Work and checks
 
-- [ ] Add examples and rejection fixtures in `shared/`. Check them against a JSON Schema with valid dates enforced. Provide a portable instruction file and verify a CLI round trip using a stub server.
-- [ ] Build the native editor, library and launcher provider in `android/`. Exercise JSON parsing, edits, counters and toggles. Run `./gradlew testDebugUnitTest assembleDebug` and check the APK's manifest and signature.
-- [ ] Build the SwiftUI editor, shared App Group and interactive WidgetKit extension in `ios/`. Generate the project with XcodeGen. Compile for an unsigned iOS simulator and exercise the document model on macOS.
-- [ ] On both platforms support direct OpenAI-compatible Chat Completions posting, optional API key and full user-configurable HTTPS endpoint and model. Offer presets. Allow keyless manual exchange with other assistants via copy prompt and paste response. Keep keys out of exported JSON. Test malformed responses and network failures.
-- [ ] Add build automation, usage instructions, license and limitations. Check the public tree for credentials, publish the repository, then inspect both remote build results. Distinguish compilation from the [device tests](../../verification.md).
+- [x] Add shared examples in `shared/` and rejection cases in `tools/test_widget.py`. Check them against a JSON Schema with valid dates enforced. Provide a portable instruction file and verify a CLI round trip using a stub server.
+- [x] Build the native editor, library and launcher provider in `android/`. Exercise JSON parsing, edits, counters and toggles. Run `./gradlew testDebugUnitTest assembleDebug` and check the APK's manifest and signature.
+- [x] Build the SwiftUI editor, shared App Group and interactive WidgetKit extension in `ios/`. Generate the project with XcodeGen. Compile for an unsigned iOS simulator and exercise the document model on macOS.
+- [x] On both platforms support direct OpenAI-compatible Chat Completions posting, optional API key and full user-configurable HTTPS endpoint and model. Offer presets. Allow keyless manual exchange with other assistants via copy prompt and paste response. Keep keys out of exported JSON. Test malformed responses and provider failures with fixtures.
+- [x] Add build automation, usage instructions, license and limitations. Check the public tree for credentials, publish the repository, then inspect both remote build results. Distinguish compilation from the [device tests](../../verification.md).

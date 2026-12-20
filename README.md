@@ -10,19 +10,26 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-5e43ac" alt="MIT license"></a>
 </p>
 
+<p align="center">
+  <a href="https://github.com/rajpreetcodes/Clawed-Midgets/releases/download/v0.1.0/Clawed-Midgets-0.1.0.apk"><strong>Download the Android APK</strong></a>
+  · <a href="#build-from-source">Build for iPhone or iPad</a>
+  · <a href="shared/examples">Browse examples</a>
+</p>
+
 Start with a tracker, checklist, scoreboard or countdown offline. Connect your own AI provider for custom designs, or exchange JSON with ChatGPT, OpenCode or another assistant. The saved widgets run in Android RemoteViews and Apple WidgetKit.
 
 > Make a mint study widget. Put a four-session counter first, then a checkbox for flashcards and a chart of my minutes this week: 20, 45, 30, 75, 50, 15, 35.
 
-Try the [study desk example](shared/examples/overview.json). You can change its theme, rearrange the blocks and update the counter from the Home Screen.
+Try the [study desk example](shared/examples/overview.json). Copy its JSON into the editor, change the theme and save. You can update the counter from the Home Screen.
 
 ## First widget
 
-1. Open the app and pick the water tracker. Change the title or daily goal.
-2. Preview the result, then save it.
-3. **Android 12+** • Pin from the app or long-press your Home Screen, open Widgets, and select Clawed Midgets.
-4. **iOS or iPadOS 17+** • Add Clawed Midgets through the widget gallery. Hold the new widget and choose Edit Widget to pick your design.
-5. Tap a control to update the saved value. Copies of the same design share progress.
+Choose the water tracker. Change the title or goal, preview the result, then save it.
+
+- **Android 12+** • Tap **Pin saved**, or long-press your Home Screen, open Widgets, and select Clawed Midgets.
+- **iOS or iPadOS 17+** • Add Clawed Midgets through the widget gallery. Hold the new widget and choose Edit Widget to pick your design.
+
+Tap a control to update the saved value. Copies of the same design share progress. Counters keep their value until you change it, including across midnight.
 
 ## Choose your AI
 
@@ -46,7 +53,7 @@ python tools/widget.py opencode "Make a peach scoreboard for two players, first 
 python tools/widget.py check game.json
 ```
 
-The CLI uses your configured OpenCode model. Review the output before importing it. You can also print a self-contained prompt, paste it into a chat app, then validate the reply.
+The CLI uses your configured OpenCode model with external plugins disabled (`--pure`, tested on OpenCode 1.18.34). Review the output before importing it. You can also print a self-contained prompt, paste it into a chat app, then validate the reply.
 
 ```sh
 python tools/widget.py prompt "Change the target to 10" --edit shared/examples/water.json
@@ -81,6 +88,12 @@ To install on a device, set a unique `BUNDLE_PREFIX` in `ios/project.yml` before
 ## What runs on your phone
 
 A v1 widget has up to eight ordered blocks. Text, counters, checkboxes, countdowns, bar charts and one optional feed can be combined. Small widgets prioritize the first blocks. A feed reads a [simple JSON response](shared/feed.json) from an HTTPS URL you approve separately. Refresh timing depends on the operating system. The feed request does not include your AI key.
+
+To try a feed, add a feed block and use the sample URL below. On Android, save the widget first and open **Feed settings**. On iOS, enable background reads and save. Replace the sample with your own endpoint returning a JSON object containing a `text` field of 1–240 characters.
+
+```text
+https://raw.githubusercontent.com/rajpreetcodes/Clawed-Midgets/main/shared/feed.json
+```
 
 This independent project recreates the core workflow of [Claude Home Screen widgets](https://claude.com/resources/articles/make-widgets). It does not run arbitrary scripts, import Claude's JavaScript exports, connect to private Claude services, or sync across accounts. It has no affiliation with Anthropic.
 
