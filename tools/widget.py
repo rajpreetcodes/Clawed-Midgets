@@ -37,7 +37,7 @@ def opencode(prompt):
         raise ValueError("Install OpenCode or use 'prompt' with another assistant.")
     # Pass the request over stdin. Never interpolate a prompt into a shell command.
     result = subprocess.run(
-        [executable, "run", "--format", "json"], input=prompt, stdout=subprocess.PIPE,
+        [executable, "run", "--format", "json", "--pure"], input=prompt, stdout=subprocess.PIPE,
         encoding="utf-8", timeout=180, check=True,
     )
     parts = []

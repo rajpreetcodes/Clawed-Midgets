@@ -32,6 +32,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
+          cache-dependency-path: android/**/*.gradle
       - run: ./gradlew --no-daemon testDebugUnitTest assembleDebug lintDebug
         working-directory: android
       - uses: actions/upload-artifact@v6

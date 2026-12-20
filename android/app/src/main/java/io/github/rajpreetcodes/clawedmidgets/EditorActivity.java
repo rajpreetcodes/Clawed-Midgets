@@ -63,7 +63,7 @@ public class EditorActivity extends Screen {
         if (id!=null && !store.epoch(id).equals(version)) {
             if (draft!=null && draft.toString().equals(baseline) && pending==null) {
                 if (load()) render();
-            } else status.setText("This widget changed elsewhere. Reload before saving.");
+            } else status.setText(R.string.stale);
         }
     }
 
@@ -140,6 +140,7 @@ public class EditorActivity extends Screen {
                 if (load()) render();
             }));
             button(manage,"Delete",PEACH,v->confirm("Delete widget?","All pinned copies will stop showing its content. This cannot be undone.","Delete",()->{
+                if (!store.epoch(id).equals(version)) { status.setText(R.string.stale); return; }
                 store.delete(id);
                 HomeWidget.refresh(this);
                 finish();
@@ -336,7 +337,7 @@ public class EditorActivity extends Screen {
             pending.cancel(true);
             pending=null;
             revision++;
-            generate.setText("Generate");
+            generate.setText(R.string.generate);
             providerNote();
             return;
         }
@@ -350,8 +351,8 @@ public class EditorActivity extends Screen {
         if (endpoint.isEmpty()) { settings(); return; }
         int start=revision;
         int seq=++sequence;
-        generate.setText("Cancel");
-        status.setText("Creating preview…");
+        generate.setText(R.string.cancel);
+        status.setText(R.string.creating);
         pending=worker.submit(()->{
             try {
                 JsonObject doc=Provider.generate(endpoint,model,sealed,instructions,content);
@@ -370,8 +371,8 @@ public class EditorActivity extends Screen {
     private void complete(int seq,int start,JsonObject doc,String error) {
         if (isDestroyed() || isFinishing() || seq!=sequence || pending==null) return;
         pending=null;
-        generate.setText("Generate");
-        if (start!=revision) { status.setText("Draft changed while waiting. Retry with your latest edits."); return; }
+        generate.setText(R.string.generate);
+        if (start!=revision) { status.setText(R.string.retry); return; }
         if (error!=null) { status.setText(error); return; }
         apply(doc);
         prompt.setText("");

@@ -13,6 +13,7 @@ final class Store {
     String name(int widget) { return read("pin."+widget); }
     String raw(String id) { return read("doc."+id); }
     String epoch(String id) { return read("version."+id); }
+    String edition(String id) { return read("edition."+id); }
 
     JsonObject get(String id) {
         String source = raw(id);
@@ -32,7 +33,17 @@ final class Store {
 
     // All writes run on the main thread, including feed completion and launcher taps.
     void save(String id, JsonObject d) {
+        write(id, d, UUID.randomUUID().toString());
+    }
+
+    // Repeated taps may arrive before the launcher has drawn the preceding update.
+    void saveTap(String id, JsonObject d) {
+        write(id, d, edition(id));
+    }
+
+    private void write(String id, JsonObject d, String edition) {
         SharedPreferences.Editor edit = prefs.edit().putString("doc."+id,d.toString())
+                .putString("edition."+id,edition)
                 .putString("version."+id, UUID.randomUUID().toString())
                 .putLong("at."+id,System.currentTimeMillis());
         if (!Document.hasFeed(d)) revoke(edit,id);
@@ -40,7 +51,8 @@ final class Store {
     }
 
     void delete(String id) {
-        SharedPreferences.Editor edit = prefs.edit().remove("doc."+id).remove("version."+id).remove("at."+id);
+        SharedPreferences.Editor edit = prefs.edit().remove("doc."+id).remove("version."+id)
+                .remove("edition."+id).remove("at."+id);
         revoke(edit,id);
         edit.apply();
     }

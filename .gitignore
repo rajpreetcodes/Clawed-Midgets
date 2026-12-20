@@ -2,6 +2,11 @@
 .env
 .env.*
 *.keystore
+/.signing/
+/dist/
+*.dpapi
+screenshots/
+ios/Generated/
 *.jks
 *.p12
 *.mobileprovision

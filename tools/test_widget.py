@@ -50,7 +50,7 @@ class Contract(unittest.TestCase):
         ]))
         self.assertEqual(widget.decode(widget.opencode("My request")), self.water)
         args, kwargs = run.call_args
-        self.assertEqual(args[0], ["opencode", "run", "--format", "json"])
+        self.assertEqual(args[0], ["opencode", "run", "--format", "json", "--pure"])
         self.assertEqual(kwargs["input"], "My request")
         run.return_value = SimpleNamespace(stdout='{"type":"error"}')
         with self.assertRaises(ValueError):

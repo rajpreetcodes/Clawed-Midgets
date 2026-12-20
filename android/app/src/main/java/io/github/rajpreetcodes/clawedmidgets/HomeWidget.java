@@ -47,10 +47,10 @@ public class HomeWidget extends AppWidgetProvider {
             if (PIN.equals(i.getAction())) {
                 store.pin(instance,id);
             } else {
-                if (!id.equals(store.name(instance)) || !store.epoch(id).equals(path.get(1))) return;
+                if (!id.equals(store.name(instance)) || !store.edition(id).equals(path.get(1))) return;
                 int index = Integer.parseInt(path.get(2));
                 Document.act(d,index,Integer.parseInt(path.get(3)));
-                store.save(id,d);
+                store.saveTap(id,d);
             }
             refresh(c);
             return;
@@ -123,7 +123,7 @@ public class HomeWidget extends AppWidgetProvider {
         row.setContentDescription(target,(check ? "Toggle " : dir == 1 ? "Increase " : "Decrease ")
                 + b.get("label").getAsString());
         Intent i = new Intent(c,HomeWidget.class).setAction(TAP)
-                .setData(Uri.parse("clawed://tap/"+id+"/"+store.epoch(id)+"/"+n+"/"+dir))
+                .setData(Uri.parse("clawed://tap/"+id+"/"+store.edition(id)+"/"+n+"/"+dir))
                 .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,instance);
         row.setOnClickPendingIntent(target,PendingIntent.getBroadcast(c,instance,i,PendingIntent.FLAG_IMMUTABLE));
     }

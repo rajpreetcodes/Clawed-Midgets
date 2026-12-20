@@ -2,6 +2,14 @@
     <string name="app_name">Clawed Midgets</string>
     <string name="description">Pin a counter, checklist, chart or another saved widget.</string>
     <string name="choose">Choose a widget</string>
+    <string name="subtract">−</string>
+    <string name="add">+</string>
+    <string name="cancel">Cancel</string>
+    <string name="generate">Generate</string>
+    <string name="creating">Creating preview…</string>
+    <string name="stale">This widget changed elsewhere. Reload before saving.</string>
+    <string name="retry">Draft changed while waiting. Retry with your latest edits.</string>
+    <color name="icon_background">#FFF7EB</color>
     <style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:fontFamily">sans</item>
         <item name="android:colorAccent">#6C48B6</item>
