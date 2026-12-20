@@ -18,6 +18,14 @@
 
 Start with a tracker, checklist, scoreboard or countdown offline. Connect your own AI provider for custom designs, or exchange JSON with ChatGPT, OpenCode or another assistant. The saved widgets run in Android RemoteViews and Apple WidgetKit.
 
+<p align="center">
+  <img src="docs/assets/library.png" width="28%" alt="Clawed Midgets library with six offline starters">
+  &nbsp;
+  <img src="docs/assets/editor.png" width="28%" alt="Water tracker preview and AI controls">
+  &nbsp;
+  <img src="docs/assets/home.png" width="28%" alt="A pinned water tracker after incrementing the counter on Android 15">
+</p>
+
 > Make a mint study widget. Put a four-session counter first, then a checkbox for flashcards and a chart of my minutes this week: 20, 45, 30, 75, 50, 15, 35.
 
 Try the [study desk example](shared/examples/overview.json). Copy its JSON into the editor, change the theme and save. You can update the counter from the Home Screen.

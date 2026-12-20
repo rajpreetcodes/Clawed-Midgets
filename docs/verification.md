@@ -1,5 +1,13 @@
 # Release checks
 
+## v0.1.0 results
+
+The [release build](https://github.com/rajpreetcodes/Clawed-Midgets/actions/runs/50590585872) passed Android compilation, unit tests and lint, Swift model checks on macOS, the iOS simulator build including the WidgetKit extension, and the shared format tests. Android lint reported two non-blocking layout warnings about nested weights and asymmetric padding in the single-counter layout.
+
+The [Android 15 emulator run](https://github.com/rajpreetcodes/Clawed-Midgets/actions/runs/50590590616) downloaded the public release, checked its SHA-256 digest, installed it, saved and pinned the water tracker, then incremented and decremented the counter. The observed values were 0, 1 and 0. The three README screenshots come from that run.
+
+The OpenCode bridge passed a local end-to-end test with OpenCode 1.18.34, an isolated profile and a fixture Chat Completions server. The test checked the request and validated the returned scoreboard document. No live paid model was exercised. Apple signing, on-device WidgetKit interaction, long-running refresh behavior and the remaining manual checks below still require device verification.
+
 ## First useful result
 
 A first-time user without an account should be able to create a water counter, preview it, pin it, and see its value rise after one tap. Test this path first. Compare the editor, the Home Screen and the data after relaunch. A screenshot of an editor alone cannot establish that any launcher interaction works.
