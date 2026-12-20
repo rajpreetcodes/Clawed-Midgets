@@ -3,7 +3,7 @@
 </p>
 
 <h1 align="center">Clawed Midgets</h1>
-<p align="center">Describe a Home Screen widget, preview it, and pin it on Android or iOS.</p>
+<p align="center">Design a widget in a desktop chat. Preview it live. Pin it on Android or iOS.</p>
 
 <p align="center">
   <a href="https://github.com/rajpreetcodes/Clawed-Midgets/actions/workflows/build.yml"><img src="https://github.com/rajpreetcodes/Clawed-Midgets/actions/workflows/build.yml/badge.svg" alt="Build"></a>
@@ -11,10 +11,29 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/rajpreetcodes/Clawed-Midgets/releases/download/v0.1.0/Clawed-Midgets-0.1.0.apk"><strong>Download the Android APK</strong></a>
+  <a href="https://github.com/rajpreetcodes/Clawed-Midgets/releases/download/v0.2.0/ClawedMidgets.exe"><strong>Windows desktop</strong></a>
+  · <a href="https://github.com/rajpreetcodes/Clawed-Midgets/releases/download/v0.1.0/Clawed-Midgets-0.1.0.apk"><strong>Android APK</strong></a>
   · <a href="#build-from-source">Build for iPhone or iPad</a>
   · <a href="shared/examples">Browse examples</a>
 </p>
+
+![A Windows chat with saved conversations on the left, widget commands and replies in the middle and an interactive water tracker on the right](docs/assets/desktop.png)
+
+## Windows desktop
+
+Open **ClawedMidgets.exe** on Windows x64 with the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). The portable app includes .NET. No local server, terminal or installer is required. The Windows binary is unsigned.
+
+1. **Left** — Switch between saved chats, search by title or request with Ctrl K, or start a new widget with Ctrl N.
+2. **Center** — Try “Set goal to 10” in the starter conversation. Expand the operations log to inspect local edits, requests and OpenCode invocations. Select an older version to restore it.
+3. **Right** — Test counters and checkboxes. Switch between Android and iOS, change the size, or edit the JSON directly. The preview approximates native layouts. Your phone's launcher decides the final spacing.
+
+The app starts offline. Choose **Provider settings** for free-form AI chat. OpenCode CLI uses your installed executable and its configured model. OpenCode Console uses an API key. To use ChatGPT without an API key, select **ChatGPT / copy prompt**, send your request, paste the copied prompt into ChatGPT, then use **Import widget** to bring the answer back.
+
+**Move a widget to your phone** with **Export** or **JSON → Copy**. On Android, paste the JSON into the widget editor. On iOS, use **Import JSON file** or paste the JSON. Save the design and pin it. A transfer is a snapshot. Subsequent changes are local to each device.
+
+Chats and drafts are stored in `%LOCALAPPDATA%\ClawedMidgets\workspace.json`. Windows protects the saved connection using DPAPI for the current user. Switching providers replaces the stored connection. Direct AI requests include the current design and up to five preceding turns. Secrets are excluded from exports. Keep sensitive information out of chat messages.
+
+## Mobile apps
 
 Start with a tracker, checklist, scoreboard or countdown offline. Connect your own AI provider for custom designs, or exchange JSON with ChatGPT, OpenCode or another assistant. The saved widgets run in Android RemoteViews and Apple WidgetKit.
 
@@ -72,6 +91,14 @@ python tools/test_widget.py
 [Widget schema](shared/widget.schema.json) · [Examples](shared/examples) · [Instructions for AI assistants](shared/prompt.txt)
 
 ## Build from source
+
+**Windows x64** requires the .NET 10 SDK and WebView2. Python 3.10+ is only needed to run the desktop integration test. It launches an isolated debug window and serves replies on loopback with no API account.
+
+```powershell
+dotnet build desktop -c Debug
+python desktop/tests/desktop_test.py
+dotnet publish desktop -c Release -r win-x64 --self-contained true -o dist/Windows
+```
 
 **Android** requires JDK 17, Android SDK platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` to the SDK folder. Run `gradlew.bat` on Windows in place of `./gradlew`.
 

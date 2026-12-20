@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clawed Midgets</title>
+<link rel="icon" href="Clawed-Midgets.png">
+<link rel="stylesheet" href="studio.css">
+<script defer src="engine.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<div class="workspace" id="workspace">
+  <aside id="sidebar">
+    <div class="brand"><img src="Clawed-Midgets.png" alt=""><strong>Clawed Midgets</strong><button data-do="side" data-icon="sidebar" title="Collapse chats"></button></div>
+    <button class="primary new" data-do="new" data-icon="compose">New chat</button>
+    <label class="search"><span data-icon="search"></span><input id="search" type="search" placeholder="Search chats" aria-label="Search chats"><kbd>Ctrl K</kbd></label>
+    <nav id="chats" aria-label="Chats"></nav>
+    <div class="sidefoot">
+      <button data-do="import" data-icon="import">Import widget</button>
+      <button data-do="settings" data-icon="settings">Provider settings</button>
+    </div>
+  </aside>
+  <main>
+    <header class="chathead">
+      <button data-do="side" class="openSide" data-icon="sidebar" title="Open chats"></button>
+      <button data-do="rename" id="title" title="Rename chat">New chat</button>
+      <button data-do="rename" data-icon="pencil" title="Rename chat"></button>
+      <span class="fill"></span>
+      <button data-do="toggle" data-icon="preview" id="previewToggle" title="Toggle preview"></button>
+      <button data-do="more" data-icon="more" title="Chat options"></button>
+    </header>
+    <div id="messages" role="log" aria-label="Conversation"></div>
+    <div class="composeArea">
+      <div id="suggestions"></div>
+      <form id="composer">
+        <textarea id="input" rows="2" aria-label="Message" placeholder="Describe your widget or ask for a change…" maxlength="4000"></textarea>
+        <div class="composerbar">
+          <button data-do="import" type="button" data-icon="plus" title="Import widget JSON"></button>
+          <button id="provider" type="button" data-do="settings"></button>
+          <span class="fill"></span><button id="send" type="submit" title="Send message"></button>
+        </div>
+      </form>
+      <div class="hint" id="hint"></div>
+    </div>
+  </main>
+  <aside class="right" id="right">
+    <header>
+      <div class="tabs"><button data-do="view" id="previewTab" data-icon="eye">Preview</button><button data-do="code" id="codeTab" data-icon="code">JSON</button></div>
+      <span class="fill"></span><button data-do="export" id="export" class="primary" data-icon="download">Export</button>
+      <button data-do="toggle" data-icon="close" class="closePanel" title="Close preview"></button>
+    </header>
+    <div id="canvas"></div>
+  </aside>
+</div>
+<dialog id="dialog"></dialog>
+<input type="file" accept=".json,application/json" id="file" hidden>
+<div id="toast" role="status"></div>
+</body>
+</html>

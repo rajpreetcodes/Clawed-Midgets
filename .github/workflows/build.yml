@@ -9,6 +9,29 @@ permissions:
   contents: read
 
 jobs:
+  desktop:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: dotnet build desktop -c Debug
+      - name: Exercise desktop chats against a local fixture
+        run: python desktop/tests/desktop_test.py
+      - run: dotnet publish desktop -c Release -r win-x64 --self-contained true -o dist/Windows
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Clawed-Midgets-Windows-x64
+          path: dist/Windows/ClawedMidgets.exe
+          if-no-files-found: error
+
   format:
     runs-on: ubuntu-latest
     steps:

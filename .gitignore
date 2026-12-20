@@ -21,6 +21,10 @@ __pycache__/
 .venv/
 .gradle/
 build/
+desktop/bin/
+desktop/obj/
+desktop/tests/output/
+desktop/smoke*
 DerivedData/
 *.xcodeproj/
 *.xcworkspace/
